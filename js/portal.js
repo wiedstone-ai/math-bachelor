@@ -113,6 +113,15 @@ const COURSES = [
         desc: 'Statistika Deskriptif & EDA, ANOVA Satu Arah, Regresi Linear Berganda, Regresi Logistik & F1-Score, K-Means Clustering, & Reduksi Dimensi PCA.'
     },
     {
+        folder: 'actuarial-math',
+        prefix: 'act-',
+        total: 6,
+        tier: 'Terapan / Keuangan',
+        tierColor: 'rose',
+        title: 'Matematika Aktuaria',
+        desc: 'Tabel Mortalita & Force of Mortality, Anuitas Hidup, Asuransi Jiwa (Ax = 1 - d·äx), Premi Bersih & Cadangan Prospektif, & Teori Risiko Compound Poisson.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
