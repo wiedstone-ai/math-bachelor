@@ -41,6 +41,15 @@ const COURSES = [
         desc: 'Aksioma Grup, Subgrup & Simetri Sₙ, Teorema Lagrange, Homomorfisma, Pembagi Nol & Daerah Integral, Ideal, & Lapangan (Field).'
     },
     {
+        folder: 'real-analysis',
+        prefix: 'ra-',
+        total: 6,
+        tier: 'Menengah → Expert',
+        tierColor: 'rose',
+        title: 'Analisis Real I & II',
+        desc: 'Aksioma Kelengkapan ℝ, Barisan ε-N & Cauchy, Limit ε-δ & IVT, Kekontinuan Seragam, Integral Darboux, & Ruang Metrik.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
