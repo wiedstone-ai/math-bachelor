@@ -95,6 +95,15 @@ const COURSES = [
         desc: 'Program Linear 2D & Simpleks, Shadow Price, Jalur Kritis CPM, Antrian M/M/1 & Hukum Little, Kriteria Keputusan, & EVPI.'
     },
     {
+        folder: 'math-modeling',
+        prefix: 'mm-',
+        total: 6,
+        tier: 'Terapan / Sistem',
+        tierColor: 'emerald',
+        title: 'Pemodelan Matematika',
+        desc: 'Analisis Dimensi & Pi Buckingham, Pertumbuhan Logistik & Lotka-Volterra, Epidemiologi SIR & R0, EOQ Persediaan, Rantai Markov, & Monte Carlo.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
