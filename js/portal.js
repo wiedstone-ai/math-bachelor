@@ -86,6 +86,15 @@ const COURSES = [
         desc: 'Bisection, Newton-Raphson & Secant, Faktorisasi LU & Gauss-Seidel, Interpolasi Lagrange/Spline, Aturan Simpson, & Runge-Kutta RK4.'
     },
     {
+        folder: 'operations-research',
+        prefix: 'or-',
+        total: 6,
+        tier: 'Terapan / Optimasi',
+        tierColor: 'amber',
+        title: 'Riset Operasi: Program Linear, Antrian, & Keputusan',
+        desc: 'Program Linear 2D & Simpleks, Shadow Price, Jalur Kritis CPM, Antrian M/M/1 & Hukum Little, Kriteria Keputusan, & EVPI.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
