@@ -77,6 +77,15 @@ const COURSES = [
         desc: 'Klasifikasi PDE Orde-2, Deret Fourier, Persamaan Panas, Gelombang d\'Alembert, Persamaan Laplace, & Metode Beda Hingga (FDM).'
     },
     {
+        folder: 'numerical-methods',
+        prefix: 'nm-',
+        total: 6,
+        tier: 'Menengah → Expert',
+        tierColor: 'sky',
+        title: 'Metode Numerik',
+        desc: 'Bisection, Newton-Raphson & Secant, Faktorisasi LU & Gauss-Seidel, Interpolasi Lagrange/Spline, Aturan Simpson, & Runge-Kutta RK4.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
