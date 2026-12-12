@@ -68,6 +68,15 @@ const COURSES = [
         desc: 'Irisan Kerucut (Eksentrisitas), Bidang & Cross Product 3D, Kurva Frenet-Serret, Turunan Berarah, Teorema Green, Stokes, & Gauss.'
     },
     {
+        folder: 'pde',
+        prefix: 'pde-',
+        total: 6,
+        tier: 'Lanjutan → Expert',
+        tierColor: 'rose',
+        title: 'Persamaan Diferensial Parsial (PDE) & Fourier',
+        desc: 'Klasifikasi PDE Orde-2, Deret Fourier, Persamaan Panas, Gelombang d\'Alembert, Persamaan Laplace, & Metode Beda Hingga (FDM).'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
