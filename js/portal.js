@@ -50,6 +50,15 @@ const COURSES = [
         desc: 'Aksioma Kelengkapan ℝ, Barisan ε-N & Cauchy, Limit ε-δ & IVT, Kekontinuan Seragam, Integral Darboux, & Ruang Metrik.'
     },
     {
+        folder: 'complex-analysis',
+        prefix: 'ca-',
+        total: 6,
+        tier: 'Menengah → Expert',
+        tierColor: 'sky',
+        title: 'Fungsi Variabel Kompleks',
+        desc: 'Bidang Argand & Rumus Euler, Persamaan Cauchy-Riemann, Integral Kontur Cauchy, Deret Laurent, & Teorema Residu.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
