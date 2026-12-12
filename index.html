@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>Math Bachelor — Portal Belajar S1 Matematika</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <link rel="stylesheet" href="css/style.css?v=1">
+    <style>
+        .portal-wrap { max-width: 1120px; margin: 1.75rem auto; padding: 0 1.25rem; }
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.15rem;
+            margin-top: 1rem;
+        }
+        .course-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.9rem;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .course-card:hover {
+            transform: translateY(-2px);
+            border-color: #7dd3fc;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-cartoon" aria-hidden="true">
+                <svg viewBox="0 0 56 56" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="52" height="52" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                    <rect x="8" y="10" width="40" height="36" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+                    <text x="19" y="34" font-size="18" font-weight="800" fill="#0284c7" font-family="Georgia, serif">Σ</text>
+                    <text x="35" y="34" font-size="18" font-weight="800" fill="#059669" font-family="Georgia, serif">∫</text>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-title">Math Bachelor</div>
+                <div class="brand-sub">Portal Belajar S1 Matematika Interaktif</div>
+            </div>
+        </div>
+        <div class="topbar-right" id="topbar-right"></div>
+    </header>
+
+    <div class="portal-wrap" id="portal-content">
+        <div class="card">Memuat portal pembelajaran...</div>
+    </div>
+
+    <!-- Modal Pendaftaran & Login Terpadu -->
+    <div class="modal-backdrop" id="auth-modal">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h2 style="margin:0;">Akun Peserta Terpadu</h2>
+                <button class="btn btn-sm btn-ghost" id="btn-close-auth">✕</button>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-register">Daftar Baru</button>
+                <button class="tab-btn" id="tab-login">Masuk</button>
+            </div>
+            <div class="alert-error" id="auth-error" style="display:none;"></div>
+
+            <form id="form-register">
+                <div class="form-group">
+                    <label for="reg-name">Nama Lengkap</label>
+                    <input type="text" id="reg-name" placeholder="Contoh: Budi Santoso" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" placeholder="nama@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-dob">Tanggal Lahir</label>
+                    <input type="date" id="reg-dob" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-pass">Password</label>
+                    <input type="password" id="reg-pass" minlength="4" placeholder="Minimal 4 karakter" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Daftar & Mulai Belajar</button>
+            </form>
+
+            <form id="form-login" style="display:none;">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="nama@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-pass">Password</label>
+                    <input type="password" id="login-pass" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/portal.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>ODELab ID — Persamaan Diferensial Biasa Interaktif</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-cartoon" id="header-cartoon" aria-hidden="true"></div>
+            <div>
+                <div class="brand-title">ODELab ID</div>
+                <div class="brand-sub">Persamaan Diferensial Biasa (ODE)</div>
+            </div>
+        </div>
+        <div class="topbar-right" id="topbar-right"></div>
+    </header>
+
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div>
+                <div class="sidebar-section-title">Silabus ODE (7 Tahap)</div>
+                <nav class="syllabus-nav" id="syllabus-nav"></nav>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            <div class="card">Memuat materi pembelajaran...</div>
+        </main>
+    </div>
+
+    <div class="modal-backdrop" id="auth-modal">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h2 style="margin:0;">Akun Peserta</h2>
+                <button class="btn btn-sm btn-ghost" id="btn-close-auth">✕</button>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-register">Daftar Baru</button>
+                <button class="tab-btn" id="tab-login">Masuk</button>
+            </div>
+            <div class="alert-error" id="auth-error" style="display:none;"></div>
+
+            <form id="form-register">
+                <div class="form-group">
+                    <label for="reg-name">Nama Lengkap</label>
+                    <input type="text" id="reg-name" placeholder="Contoh: Budi Santoso" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" placeholder="nama@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-dob">Tanggal Lahir</label>
+                    <input type="date" id="reg-dob" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-pass">Password</label>
+                    <input type="password" id="reg-pass" minlength="4" placeholder="Minimal 4 karakter" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Daftar & Mulai Belajar</button>
+            </form>
+
+            <form id="form-login" style="display:none;">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="nama@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-pass">Password</label>
+                    <input type="password" id="login-pass" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
