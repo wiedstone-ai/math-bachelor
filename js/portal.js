@@ -59,6 +59,15 @@ const COURSES = [
         desc: 'Bidang Argand & Rumus Euler, Persamaan Cauchy-Riemann, Integral Kontur Cauchy, Deret Laurent, & Teorema Residu.'
     },
     {
+        folder: 'analytic-geometry',
+        prefix: 'ag-',
+        total: 6,
+        tier: 'Menengah → Expert',
+        tierColor: 'emerald',
+        title: 'Geometri Analitik & Analisis Vektor Lanjut',
+        desc: 'Irisan Kerucut (Eksentrisitas), Bidang & Cross Product 3D, Kurva Frenet-Serret, Turunan Berarah, Teorema Green, Stokes, & Gauss.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
