@@ -104,6 +104,15 @@ const COURSES = [
         desc: 'Analisis Dimensi & Pi Buckingham, Pertumbuhan Logistik & Lotka-Volterra, Epidemiologi SIR & R0, EOQ Persediaan, Rantai Markov, & Monte Carlo.'
     },
     {
+        folder: 'applied-stats',
+        prefix: 'as-',
+        total: 6,
+        tier: 'Statistika & Data',
+        tierColor: 'sky',
+        title: 'Metode Statistik & Data Mining',
+        desc: 'Statistika Deskriptif & EDA, ANOVA Satu Arah, Regresi Linear Berganda, Regresi Logistik & F1-Score, K-Means Clustering, & Reduksi Dimensi PCA.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
