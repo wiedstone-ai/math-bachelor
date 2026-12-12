@@ -14,6 +14,15 @@ const SESSION_KEY = 'mathbachelor_current_user_id';
 
 const COURSES = [
     {
+        folder: 'math-logic',
+        prefix: 'logic-',
+        total: 6,
+        tier: 'Dasar → Lanjutan',
+        tierColor: 'emerald',
+        title: 'Logika, Dasar Matematika, & Diskrit',
+        desc: 'Logika Proposisional, Teori Himpunan & Fungsi, Teknik Pembuktian & Induksi, Teori Bilangan Modulo, Relasi Rekurensi, & Pengantar Teori Graf.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
