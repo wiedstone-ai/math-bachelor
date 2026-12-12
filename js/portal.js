@@ -23,6 +23,15 @@ const COURSES = [
         desc: 'Logika Proposisional, Teori Himpunan & Fungsi, Teknik Pembuktian & Induksi, Teori Bilangan Modulo, Relasi Rekurensi, & Pengantar Teori Graf.'
     },
     {
+        folder: 'linear-algebra',
+        prefix: 'la-',
+        total: 7,
+        tier: 'Dasar → Expert',
+        tierColor: 'sky',
+        title: 'Aljabar Linear I & II',
+        desc: 'SPL & Gauss-Jordan, Determinan & Invers, Ruang Vektor & Rank-Nullity, Transformasi Linear, Nilai Eigen, Least Squares, & SVD.'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
