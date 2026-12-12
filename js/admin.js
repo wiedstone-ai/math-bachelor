@@ -70,7 +70,7 @@ function renderTable() {
             <td>${escapeHtml(u.birth_date)}</td>
             <td><span class="xp-chip">Lv.${u.level}</span></td>
             <td><strong>${u.xp}</strong> XP</td>
-            <td>${u.completed_modules} / 50</td>
+            <td>${u.completed_modules} / 56</td>
             <td class="text-muted">${escapeHtml(u.created_at || '-')}</td>
         </tr>
     `).join('');

@@ -32,6 +32,15 @@ const COURSES = [
         desc: 'SPL & Gauss-Jordan, Determinan & Invers, Ruang Vektor & Rank-Nullity, Transformasi Linear, Nilai Eigen, Least Squares, & SVD.'
     },
     {
+        folder: 'abstract-algebra',
+        prefix: 'aa-',
+        total: 6,
+        tier: 'Menengah → Expert',
+        tierColor: 'amber',
+        title: 'Struktur Aljabar: Teori Grup & Ring',
+        desc: 'Aksioma Grup, Subgrup & Simetri Sₙ, Teorema Lagrange, Homomorfisma, Pembagi Nol & Daerah Integral, Ideal, & Lapangan (Field).'
+    },
+    {
         folder: 'calculus',
         prefix: 'calc-',
         total: 9,
