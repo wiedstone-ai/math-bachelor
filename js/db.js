@@ -238,11 +238,12 @@ export function getUserSettings(userId) {
         reminder_channel: 'telegram',
         reminder_target: '',
         discord_mode: 'webhook',
-        reminder_hour: 19
+        reminder_hour: 19,
+        reminder_minute: 0
     };
 }
 
-export async function saveUserSettings(userId, { enabled, channel, target, discordMode, hour }) {
+export async function saveUserSettings(userId, { enabled, channel, target, discordMode, hour, minute }) {
     const payload = {
         action: 'saveSettings',
         userId: Number(userId),
@@ -250,7 +251,8 @@ export async function saveUserSettings(userId, { enabled, channel, target, disco
         channel,
         target: String(target || '').trim(),
         discordMode: discordMode || 'webhook',
-        hour: Number(hour)
+        hour: Number(hour),
+        minute: Number(minute ?? 0)
     };
     await callGas(payload);
     cache.settings = {
@@ -259,7 +261,8 @@ export async function saveUserSettings(userId, { enabled, channel, target, disco
         reminder_channel: payload.channel,
         reminder_target: payload.target,
         discord_mode: payload.discordMode,
-        reminder_hour: payload.hour
+        reminder_hour: payload.hour,
+        reminder_minute: payload.minute
     };
     saveCacheToStorage();
     return cache.settings;

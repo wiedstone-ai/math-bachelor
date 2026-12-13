@@ -90,20 +90,22 @@ export default {
                 const discordMode = body.discordMode === 'dm' ? 'dm' : 'webhook';
                 const target = String(body.target || '').trim();
                 const hour = Math.max(0, Math.min(23, Number(body.hour ?? 19)));
+                const minute = Math.max(0, Math.min(59, Number(body.minute ?? 0)));
                 const fullName = String(body.full_name || 'Peserta').trim();
 
                 await env.DB.prepare(
-                    `INSERT INTO reminders (email, full_name, channel, discord_mode, target, reminder_hour, enabled, updated_at)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                    `INSERT INTO reminders (email, full_name, channel, discord_mode, target, reminder_hour, reminder_minute, enabled, updated_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                      ON CONFLICT(email) DO UPDATE SET
                         full_name = excluded.full_name,
                         channel = excluded.channel,
                         discord_mode = excluded.discord_mode,
                         target = excluded.target,
                         reminder_hour = excluded.reminder_hour,
+                        reminder_minute = excluded.reminder_minute,
                         enabled = excluded.enabled,
                         updated_at = CURRENT_TIMESTAMP`
-                ).bind(email, fullName, channel, discordMode, target, hour, enabled).run();
+                ).bind(email, fullName, channel, discordMode, target, hour, minute, enabled).run();
 
                 return jsonResponse({ ok: true });
             } catch (err) {
@@ -143,10 +145,12 @@ export default {
     },
 
     async scheduled(event, env) {
-        const wibHour = (new Date(event.scheduledTime).getUTCHours() + 7) % 24;
+        const dt = new Date(event.scheduledTime);
+        const wibHour = (dt.getUTCHours() + 7) % 24;
+        const wibMinute = dt.getUTCMinutes();
         const { results } = await env.DB.prepare(
-            `SELECT * FROM reminders WHERE enabled = 1 AND reminder_hour = ? AND target != ''`
-        ).bind(wibHour).all();
+            `SELECT * FROM reminders WHERE enabled = 1 AND reminder_hour = ? AND reminder_minute = ? AND target != ''`
+        ).bind(wibHour, wibMinute).all();
 
         for (const row of results) {
             try {

@@ -10,7 +10,7 @@ function setupSheets() {
     users: ['id', 'email', 'full_name', 'birth_date', 'password_hash', 'level', 'xp', 'created_at'],
     user_progress: ['user_id', 'module_id', 'lesson_read', 'quiz_best_score', 'quiz_attempts', 'completed', 'updated_at'],
     quiz_history: ['id', 'user_id', 'module_id', 'score', 'total_questions', 'xp_earned', 'taken_at'],
-    user_settings: ['user_id', 'reminder_enabled', 'reminder_channel', 'reminder_target', 'discord_mode', 'reminder_hour', 'updated_at'],
+    user_settings: ['user_id', 'reminder_enabled', 'reminder_channel', 'reminder_target', 'discord_mode', 'reminder_hour', 'reminder_minute', 'updated_at'],
     admin: ['key', 'value']
   };
 
@@ -106,14 +106,16 @@ function buildUserBundle(ss, userRow) {
     reminder_channel: String(setRow.reminder_channel || 'telegram'),
     reminder_target: String(setRow.reminder_target || ''),
     discord_mode: String(setRow.discord_mode || 'webhook'),
-    reminder_hour: Number(setRow.reminder_hour) || 19
+    reminder_hour: Number(setRow.reminder_hour) || 19,
+    reminder_minute: Number(setRow.reminder_minute) || 0
   } : {
     user_id: uid,
     reminder_enabled: 0,
     reminder_channel: 'telegram',
     reminder_target: '',
     discord_mode: 'webhook',
-    reminder_hour: 19
+    reminder_hour: 19,
+    reminder_minute: 0
   };
 
   return {
@@ -302,12 +304,13 @@ function doPost(e) {
         String(body.target || '').trim(),
         String(body.discordMode || 'webhook'),
         Number(body.hour || 19),
+        Number(body.minute || 0),
         now
       ];
       if (!existing) {
         setSh.appendRow(rowVals);
       } else {
-        setSh.getRange(existing._row, 1, 1, 7).setValues([rowVals]);
+        setSh.getRange(existing._row, 1, 1, 8).setValues([rowVals]);
       }
       return jsonOut({ ok: true });
     }

@@ -47,8 +47,12 @@ function renderGuest() {
 
 function renderSettings(user, settings) {
     const hoursOptions = Array.from({ length: 18 }, (_, i) => i + 5).map(h => {
-        const label = `${String(h).padStart(2, '0')}:00 WIB`;
+        const label = `${String(h).padStart(2, '0')}`;
         return `<option value="${h}" ${Number(settings.reminder_hour) === h ? 'selected' : ''}>${label}</option>`;
+    }).join('');
+    const minutesOptions = Array.from({ length: 60 }, (_, m) => m).map(m => {
+        const label = `${String(m).padStart(2, '0')}`;
+        return `<option value="${m}" ${Number(settings.reminder_minute ?? 0) === m ? 'selected' : ''}>${label}</option>`;
     }).join('');
 
     const workerUrl = getWorkerUrl();
@@ -89,8 +93,13 @@ function renderSettings(user, settings) {
                 </label>
 
                 <div class="form-group">
-                    <label for="rem-hour">Jam Pengingat (WIB)</label>
-                    <select id="rem-hour">${hoursOptions}</select>
+                    <label for="rem-hour">Waktu Pengingat (WIB)</label>
+                    <div style="display:flex; gap:0.5rem; align-items:center;">
+                        <select id="rem-hour" aria-label="Jam Pengingat" style="width:auto; min-width:90px;">${hoursOptions}</select>
+                        <span style="font-weight:700;">:</span>
+                        <select id="rem-minute" aria-label="Menit Pengingat" style="width:auto; min-width:90px;">${minutesOptions}</select>
+                        <span class="text-muted" style="font-size:0.9rem;">WIB</span>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -189,6 +198,7 @@ function renderSettings(user, settings) {
             full_name: user.full_name,
             enabled: document.getElementById('rem-enabled').checked,
             hour: Number(document.getElementById('rem-hour').value),
+            minute: Number(document.getElementById('rem-minute').value),
             channel,
             discordMode: dcModeSel.value,
             target
