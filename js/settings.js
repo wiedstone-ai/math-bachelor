@@ -129,7 +129,7 @@ function renderSettings(user, settings) {
                     </p>
                     <div class="form-group" style="margin-bottom:0;">
                         <label for="dc-target">Username Discord (atau User ID / Webhook)</label>
-                        <input type="text" id="dc-target" placeholder="Contoh: widiopranoto" value="${settings.reminder_channel === 'discord' ? escapeHtml(settings.reminder_target) : ''}">
+                        <input type="text" id="dc-target" placeholder="Contoh: budi_santoso" value="${settings.reminder_channel === 'discord' ? escapeHtml(settings.reminder_target) : ''}">
                     </div>
                 </div>
 
