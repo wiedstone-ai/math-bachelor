@@ -1,4 +1,4 @@
-import { verifyAdminAndLoadUsers } from './db.js?v=2';
+import { verifyAdminAndLoadUsers, getGasUrl, setGasUrl } from './db.js?v=3';
 
 const SESSION_ADMIN_PASS_KEY = 'mathbachelor_admin_pass';
 
@@ -11,6 +11,44 @@ const passInput = document.getElementById('admin-pass');
 const searchInput = document.getElementById('admin-search');
 const tbody = document.getElementById('admin-tbody');
 const summaryEl = document.getElementById('admin-summary');
+const gateGasInput = document.getElementById('gate-gas-url');
+const adminGasInput = document.getElementById('admin-gas-url');
+const gasUrlMsg = document.getElementById('gas-url-msg');
+
+function syncGasInputs() {
+    const url = getGasUrl();
+    if (gateGasInput) gateGasInput.value = url;
+    if (adminGasInput) adminGasInput.value = url;
+}
+syncGasInputs();
+
+document.getElementById('btn-save-gate-gas')?.addEventListener('click', () => {
+    const val = (gateGasInput?.value || '').trim();
+    if (!val) return;
+    setGasUrl(val);
+    syncGasInputs();
+    gateError.style.display = 'none';
+});
+
+document.getElementById('btn-save-admin-gas')?.addEventListener('click', () => {
+    const val = (adminGasInput?.value || '').trim();
+    if (!val) {
+        gasUrlMsg.style.color = '#e11d48';
+        gasUrlMsg.textContent = 'URL GAS tidak boleh kosong.';
+        return;
+    }
+    setGasUrl(val);
+    syncGasInputs();
+    gasUrlMsg.style.color = '#059669';
+    gasUrlMsg.textContent = 'URL GAS berhasil disimpan di browser ini.';
+});
+
+document.getElementById('btn-reset-admin-gas')?.addEventListener('click', () => {
+    setGasUrl('');
+    syncGasInputs();
+    gasUrlMsg.style.color = '#059669';
+    gasUrlMsg.textContent = 'URL GAS dikembalikan ke default sistem.';
+});
 
 let allUsers = [];
 let currentAdminPass = '';

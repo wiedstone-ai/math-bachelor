@@ -4,11 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
-    <title>Admin Terpadu â€” Math Bachelor</title>
+    <title>Admin Terpadu — Math Bachelor</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
     <link rel="stylesheet" href="css/style.css?v=1">
     <style>
         .admin-wrap { max-width: 1100px; margin: 2rem auto; padding: 0 1.25rem; }
@@ -25,13 +24,13 @@
     <header class="topbar">
         <div class="brand">
             <div>
-                <div class="brand-title">Math Bachelor â€” Admin Terpadu</div>
+                <div class="brand-title">Math Bachelor — Admin Terpadu</div>
                 <div class="brand-sub">Data Peserta, Level &amp; XP Seluruh Mata Kuliah</div>
             </div>
         </div>
         <div class="topbar-right" id="admin-topbar-actions" style="display:none;">
             <button class="btn btn-sm btn-secondary" id="btn-refresh-admin">Muat Ulang</button>
-            <button class="btn btn-sm btn-secondary" id="btn-export-admin">Export .sqlite</button>
+            <button class="btn btn-sm btn-secondary" id="btn-export-admin">Export JSON</button>
             <button class="btn btn-sm btn-ghost" id="btn-lock-admin">Kunci</button>
         </div>
     </header>
@@ -48,9 +47,26 @@
                 </div>
                 <button type="submit" class="btn btn-primary" style="width:100%;">Buka Panel Admin</button>
             </form>
+            <details style="margin-top:1rem; font-size:0.85rem;">
+                <summary style="cursor:pointer; color:var(--text-muted);">Ganti URL Google Apps Script (opsional)</summary>
+                <div style="margin-top:0.65rem;">
+                    <input type="url" id="gate-gas-url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:0.45rem 0.65rem; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:0.5rem;">
+                    <button type="button" class="btn btn-sm btn-secondary" id="btn-save-gate-gas">Simpan URL GAS</button>
+                </div>
+            </details>
         </div>
 
         <div id="admin-panel" style="display:none;">
+            <div class="card" style="margin-bottom:1.25rem;">
+                <h3 style="margin-top:0;">Pengaturan Endpoint Google Apps Script (GAS)</h3>
+                <p class="text-muted" style="font-size:0.88rem; margin-bottom:0.6rem;">Ubah URL Web App Google Apps Script jika Anda melakukan deployment ulang dengan URL baru (tersimpan di browser ini).</p>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                    <input type="url" id="admin-gas-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:260px; padding:0.5rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px;">
+                    <button type="button" class="btn btn-sm btn-primary" id="btn-save-admin-gas">Simpan URL GAS</button>
+                    <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-admin-gas">Reset Default</button>
+                </div>
+                <div id="gas-url-msg" style="font-size:0.85rem; margin-top:0.5rem;"></div>
+            </div>
             <div class="card">
                 <div class="stats-grid" id="admin-summary"></div>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin:1rem 0;">
@@ -78,6 +94,6 @@
         </div>
     </div>
 
-    <script type="module" src="js/admin.js?v=2"></script>
+    <script type="module" src="js/admin.js?v=3"></script>
 </body>
 </html>
