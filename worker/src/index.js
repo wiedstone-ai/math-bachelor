@@ -23,12 +23,42 @@ async function sendTelegram(token, chatId, text) {
     return data;
 }
 
+async function resolveDiscordUserId(token, target) {
+    const clean = String(target || '').trim().replace(/^@/, '');
+    if (/^\d{17,20}$/.test(clean)) return clean;
+
+    const headers = {
+        'Authorization': `Bot ${token}`,
+        'User-Agent': 'DiscordBot (https://wiedstone-ai.github.io/math-bachelor/, 1.0)'
+    };
+    const guildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', { headers });
+    const guilds = await guildsRes.json();
+    if (!guildsRes.ok || !Array.isArray(guilds) || guilds.length === 0) {
+        throw new Error('Bot Discord belum tergabung ke server mana pun.');
+    }
+
+    const lower = clean.toLowerCase();
+    for (const g of guilds) {
+        const searchUrl = `https://discord.com/api/v10/guilds/${g.id}/members/search?query=${encodeURIComponent(clean)}&limit=10`;
+        const memRes = await fetch(searchUrl, { headers });
+        if (!memRes.ok) continue;
+        const members = await memRes.json();
+        if (!Array.isArray(members) || members.length === 0) continue;
+        const exact = members.find(m =>
+            String(m.user?.username || '').toLowerCase() === lower ||
+            String(m.user?.global_name || '').toLowerCase() === lower
+        );
+        const picked = exact || members[0];
+        if (picked?.user?.id) return picked.user.id;
+    }
+
+    throw new Error(`Username Discord "${clean}" tidak ditemukan. Pastikan Anda sudah bergabung ke server Discord Bachelor of Math.`);
+}
+
 async function sendDiscord(env, mode, target, text) {
-    if (mode === 'webhook') {
-        if (!target.startsWith('https://discord.com/api/webhooks/')) {
-            throw new Error('URL Discord Webhook tidak valid.');
-        }
-        const res = await fetch(target, {
+    const cleanTarget = String(target || '').trim();
+    if (cleanTarget.startsWith('https://discord.com/api/webhooks/') || cleanTarget.startsWith('https://discordapp.com/api/webhooks/')) {
+        const res = await fetch(cleanTarget, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ content: text })
@@ -38,24 +68,24 @@ async function sendDiscord(env, mode, target, text) {
     }
 
     if (!env.DISCORD_BOT_TOKEN) throw new Error('DISCORD_BOT_TOKEN belum diset di Worker Secrets.');
+    const userId = await resolveDiscordUserId(env.DISCORD_BOT_TOKEN, cleanTarget);
+    const botHeaders = {
+        'Authorization': `Bot ${env.DISCORD_BOT_TOKEN}`,
+        'User-Agent': 'DiscordBot (https://wiedstone-ai.github.io/math-bachelor/, 1.0)',
+        'Content-Type': 'application/json'
+    };
     const dmRes = await fetch('https://discord.com/api/v10/users/@me/channels', {
         method: 'POST',
-        headers: {
-            'Authorization': `Bot ${env.DISCORD_BOT_TOKEN}`,
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ recipient_id: target })
+        headers: botHeaders,
+        body: JSON.stringify({ recipient_id: userId })
     });
     const dmData = await dmRes.json();
     if (!dmRes.ok || !dmData.id) {
-        throw new Error(dmData.message || 'Gagal membuka DM Discord (pastikan user sudah join server bot).');
+        throw new Error(dmData.message || 'Gagal membuka DM Discord (pastikan DM dari anggota server tidak diblokir).');
     }
     const msgRes = await fetch(`https://discord.com/api/v10/channels/${dmData.id}/messages`, {
         method: 'POST',
-        headers: {
-            'Authorization': `Bot ${env.DISCORD_BOT_TOKEN}`,
-            'Content-Type': 'application/json'
-        },
+        headers: botHeaders,
         body: JSON.stringify({ content: text })
     });
     if (!msgRes.ok) throw new Error(`Gagal kirim DM Discord (${msgRes.status})`);

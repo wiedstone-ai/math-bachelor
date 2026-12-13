@@ -106,7 +106,7 @@ function renderSettings(user, settings) {
                     <label for="rem-channel">Kanal Notifikasi</label>
                     <select id="rem-channel">
                         <option value="telegram" ${settings.reminder_channel === 'telegram' ? 'selected' : ''}>Telegram (@bachelor_of_math_bot)</option>
-                        <option value="discord" ${settings.reminder_channel === 'discord' ? 'selected' : ''}>Discord (Webhook / Bot DM)</option>
+                        <option value="discord" ${settings.reminder_channel === 'discord' ? 'selected' : ''}>Discord</option>
                     </select>
                 </div>
 
@@ -123,16 +123,13 @@ function renderSettings(user, settings) {
                 </div>
 
                 <div class="channel-box" id="box-discord" style="display:none;">
-                    <div class="form-group">
-                        <label for="dc-mode">Metode Pengiriman Discord</label>
-                        <select id="dc-mode">
-                            <option value="webhook" ${settings.discord_mode === 'webhook' ? 'selected' : ''}>Discord Webhook URL (Channel Pribadi)</option>
-                            <option value="dm" ${settings.discord_mode === 'dm' ? 'selected' : ''}>Discord Bot DM (User ID — wajib join server bot)</option>
-                        </select>
-                    </div>
+                    <div style="font-weight:700; margin-bottom:0.4rem;">Cara Hubungkan Discord:</div>
+                    <p style="margin:0 0 0.75rem 0; font-size:0.9rem; color:var(--text-muted);">
+                        Masukkan <strong>Username Discord</strong> Anda (pastikan Anda sudah bergabung di server Discord <strong>Bachelor of Math</strong> agar bot dapat mengirim DM). Anda juga boleh memasukkan User ID atau Webhook URL jika mau.
+                    </p>
                     <div class="form-group" style="margin-bottom:0;">
-                        <label for="dc-target" id="dc-target-label">Discord Webhook URL / User ID</label>
-                        <input type="text" id="dc-target" placeholder="https://discord.com/api/webhooks/..." value="${settings.reminder_channel === 'discord' ? escapeHtml(settings.reminder_target) : ''}">
+                        <label for="dc-target">Username Discord (atau User ID / Webhook)</label>
+                        <input type="text" id="dc-target" placeholder="Contoh: widiopranoto" value="${settings.reminder_channel === 'discord' ? escapeHtml(settings.reminder_target) : ''}">
                     </div>
                 </div>
 
@@ -146,26 +143,16 @@ function renderSettings(user, settings) {
     `;
 
     const channelSel = document.getElementById('rem-channel');
-    const dcModeSel = document.getElementById('dc-mode');
     const boxTg = document.getElementById('box-telegram');
     const boxDc = document.getElementById('box-discord');
     const dcTargetInput = document.getElementById('dc-target');
-    const dcTargetLabel = document.getElementById('dc-target-label');
 
     function syncChannelUI() {
         const ch = channelSel.value;
         boxTg.style.display = ch === 'telegram' ? 'block' : 'none';
         boxDc.style.display = ch === 'discord' ? 'block' : 'none';
-        if (dcModeSel.value === 'webhook') {
-            dcTargetLabel.textContent = 'Discord Webhook URL';
-            dcTargetInput.placeholder = 'https://discord.com/api/webhooks/...';
-        } else {
-            dcTargetLabel.textContent = 'Discord User ID (17-19 digit angka)';
-            dcTargetInput.placeholder = 'Contoh: 987654321012345678';
-        }
     }
     channelSel.onchange = syncChannelUI;
-    dcModeSel.onchange = syncChannelUI;
     syncChannelUI();
 
     document.getElementById('form-password').onsubmit = async (e) => {
@@ -193,6 +180,7 @@ function renderSettings(user, settings) {
         const target = channel === 'telegram'
             ? document.getElementById('tg-target').value.trim()
             : dcTargetInput.value.trim();
+        const discordMode = target.startsWith('https://') ? 'webhook' : 'dm';
         return {
             email: user.email,
             full_name: user.full_name,
@@ -200,7 +188,7 @@ function renderSettings(user, settings) {
             hour: Number(document.getElementById('rem-hour').value),
             minute: Number(document.getElementById('rem-minute').value),
             channel,
-            discordMode: dcModeSel.value,
+            discordMode,
             target
         };
     }
