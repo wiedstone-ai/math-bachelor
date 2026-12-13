@@ -78,7 +78,7 @@ function renderTopbar() {
         topbarRight.innerHTML = `
             <div class="user-pill">
                 <span><strong>${escapeHtml(state.user.full_name)}</strong></span>
-                <span class="xp-chip">Lv.${state.user.level} â€¢ ${state.user.xp} XP</span>
+                <span class="xp-chip">Lv.${state.user.level} • ${state.user.xp} XP</span>
             </div>
             <a href="../index.html" class="btn btn-sm btn-ghost" style="text-decoration:none;">← Portal</a><button class="btn btn-sm btn-secondary" id="btn-dashboard">Dashboard</button>
             <button class="btn btn-sm btn-ghost" id="btn-logout">Keluar</button>
@@ -113,10 +113,10 @@ function renderSidebar() {
         const isActive = state.activeView === item.id;
         return `
             <button class="nav-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}" data-id="${item.id}">
-                <span class="nav-num">${isCompleted ? 'âœ“' : item.stage}</span>
+                <span class="nav-num">${isCompleted ? '✓' : item.stage}</span>
                 <div>
                     <div class="nav-meta">${item.title}</div>
-                    <div class="nav-tier">${item.tier} â€¢ ${item.duration}</div>
+                    <div class="nav-tier">${item.tier} • ${item.duration}</div>
                 </div>
             </button>
         `;
@@ -144,7 +144,7 @@ function renderDashboard() {
         const historyRows = history.length
             ? history.map(h => {
                 const mod = SYLLABUS.find(s => s.id === h.module_id);
-                return `<li><strong>${mod ? mod.title : h.module_id}</strong> â€” Skor: ${h.score}/${h.total_questions} (+${h.xp_earned} XP) <span class="text-muted">â€¢ ${h.taken_at}</span></li>`;
+                return `<li><strong>${mod ? mod.title : h.module_id}</strong> — Skor: ${h.score}/${h.total_questions} (+${h.xp_earned} XP) <span class="text-muted">• ${h.taken_at}</span></li>`;
             }).join('')
             : '<li class="text-muted">Belum ada riwayat kuis. Pilih tahap di sebelah kiri untuk mulai!</li>';
 
@@ -182,7 +182,7 @@ function renderDashboard() {
     } else {
         userSection = `
             <div class="card hero-banner">
-                <span class="tier-badge tier-sky">Kalkulus I, II, &amp; III (Dasar â†’ Lanjut)</span>
+                <span class="tier-badge tier-sky">Kalkulus I, II, &amp; III (Dasar → Lanjut)</span>
                 <h1>Kuasai Kalkulus untuk Geometri, Ekonomi, &amp; Fisika/Teknik</h1>
                 <p>Kurikulum lengkap mulai dari Limit, Turunan, &amp; Optimasi (Kalkulus I), Integral Riemann, Luas/Volume, &amp; Deret Tak Hingga (Kalkulus II), hingga Gradien, Jacobian, Curl, &amp; Integral Permukaan (Kalkulus III).</p>
                 <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
@@ -205,8 +205,8 @@ function renderDashboard() {
                     return `
                         <div class="stat-box" style="cursor:pointer; border-color:${done ? 'rgba(16,185,129,0.5)' : 'var(--border)'}" data-goto="${s.id}">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-                                <span class="tier-badge tier-${s.tierColor}">Tahap ${s.stage} â€¢ ${s.tier}</span>
-                                ${done ? '<span style="color:var(--emerald); font-weight:700; font-size:0.8rem">âœ“ Lulus</span>' : ''}
+                                <span class="tier-badge tier-${s.tierColor}">Tahap ${s.stage} • ${s.tier}</span>
+                                ${done ? '<span style="color:var(--emerald); font-weight:700; font-size:0.8rem">✓ Lulus</span>' : ''}
                             </div>
                             <div style="font-weight:700; margin-bottom:0.25rem;">${s.title}</div>
                             <div class="text-muted" style="font-size:0.8rem;">${s.subtitle}</div>
@@ -242,7 +242,7 @@ function renderStage(stage) {
         <div class="card stage-header-card">
             <div class="stage-header-info">
                 <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.65rem;">
-                    <span class="tier-badge tier-${stage.tierColor}">Tahap ${stage.stage} â€¢ ${stage.tier}</span>
+                    <span class="tier-badge tier-${stage.tierColor}">Tahap ${stage.stage} • ${stage.tier}</span>
                     <span class="text-muted">Estimasi: ${stage.duration}</span>
                 </div>
                 <h1>${stage.title}</h1>
@@ -259,9 +259,9 @@ function renderStage(stage) {
                 </section>
             `).join('')}
             <div style="border-top:1px solid var(--border); padding-top:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-                <span class="text-muted">${isRead ? 'âœ“ Materi sudah ditandai selesai (+25 XP)' : 'Tandai selesai membaca untuk mendapatkan +25 XP'}</span>
+                <span class="text-muted">${isRead ? '✓ Materi sudah ditandai selesai (+25 XP)' : 'Tandai selesai membaca untuk mendapatkan +25 XP'}</span>
                 <button class="btn ${isRead ? 'btn-ghost' : 'btn-success'}" id="btn-mark-read" ${isRead ? 'disabled' : ''}>
-                    ${isRead ? 'Sudah Dibaca âœ“' : 'Selesai Membaca (+25 XP)'}
+                    ${isRead ? 'Sudah Dibaca ✓' : 'Selesai Membaca (+25 XP)'}
                 </button>
             </div>
         </div>
@@ -273,7 +273,7 @@ function renderStage(stage) {
         </div>
 
         <div class="card" id="quiz-card">
-            <h2>Kuis Pemahaman â€” Tahap ${stage.stage}</h2>
+            <h2>Kuis Pemahaman — Tahap ${stage.stage}</h2>
             <p class="text-muted">Jawab minimal 60% benar untuk lulus tahap ini dan mendapatkan bonus XP.</p>
             <form id="quiz-form">
                 ${stage.quiz.map((q, qIdx) => `
@@ -351,9 +351,9 @@ function renderStage(stage) {
 
             resultEl.innerHTML = `
                 <div class="callout callout-info">
-                    <strong>Hasil Kuis: ${score} / ${total} Benar</strong> (${Math.round((score / total) * 100)}%) â€”
+                    <strong>Hasil Kuis: ${score} / ${total} Benar</strong> (${Math.round((score / total) * 100)}%) —
                     ${res.passed ? '<span style="color:var(--emerald)">LULUS!</span>' : '<span style="color:var(--amber)">Belum Lulus (minimal 60%). Coba lagi!</span>'}
-                    <br>Anda mendapatkan <strong>+${res.xpEarned} XP</strong>! (Total: ${state.user.xp} XP â€¢ Level ${state.user.level})
+                    <br>Anda mendapatkan <strong>+${res.xpEarned} XP</strong>! (Total: ${state.user.xp} XP • Level ${state.user.level})
                 </div>
             `;
         } else {

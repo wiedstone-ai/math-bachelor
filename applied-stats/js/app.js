@@ -59,9 +59,9 @@ function renderTopbar() {
         topbarRight.innerHTML = `
             <div class="user-pill">
                 <span><strong>${escapeHtml(state.user.full_name)}</strong></span>
-                <span class="xp-chip">Lv.${state.user.level} â€¢ ${state.user.xp} XP</span>
+                <span class="xp-chip">Lv.${state.user.level} • ${state.user.xp} XP</span>
             </div>
-            <a href="../index.html" class="btn btn-sm btn-ghost" style="text-decoration:none;">â† Portal</a>
+            <a href="../index.html" class="btn btn-sm btn-ghost" style="text-decoration:none;">← Portal</a>
             <button class="btn btn-sm btn-secondary" id="btn-dashboard">Dashboard</button>
             <button class="btn btn-sm btn-ghost" id="btn-logout">Keluar</button>
         `;
@@ -69,7 +69,7 @@ function renderTopbar() {
         document.getElementById('btn-logout').onclick = () => { state.user = null; state.progress = {}; localStorage.removeItem(SESSION_KEY); localStorage.removeItem('mathbachelor_gs_cache_v1'); renderAll(); };
     } else {
         topbarRight.innerHTML = `
-            <a href="../index.html" class="btn btn-sm btn-ghost" style="text-decoration:none;">â† Portal</a>
+            <a href="../index.html" class="btn btn-sm btn-ghost" style="text-decoration:none;">← Portal</a>
             <button class="btn btn-sm btn-secondary" id="btn-dashboard">Dashboard</button>
             <button class="btn btn-sm btn-primary" id="btn-open-auth">Daftar / Masuk</button>
         `;
@@ -85,7 +85,7 @@ function renderSidebar() {
         const isActive = state.activeView === item.id;
         return `
             <button class="nav-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}" data-id="${item.id}">
-                <span class="nav-num">${isCompleted ? 'âœ“' : idx + 1}</span>
+                <span class="nav-num">${isCompleted ? '✓' : idx + 1}</span>
                 <div><div class="nav-meta">${item.title}</div><div class="nav-tier">${item.tier}</div></div>
             </button>
         `;
@@ -105,14 +105,14 @@ function renderDashboard() {
         const history = getQuizHistory(state.user.id, 8);
         const historyRows = history.length ? history.map(h => {
             const mod = SYLLABUS.find(s => s.id === h.module_id);
-            return `<li><strong>${mod ? mod.title : h.module_id}</strong> â€” Skor: ${h.score}/${h.total_questions} (+${h.xp_earned} XP)</li>`;
+            return `<li><strong>${mod ? mod.title : h.module_id}</strong> — Skor: ${h.score}/${h.total_questions} (+${h.xp_earned} XP)</li>`;
         }).join('') : '<li class="text-muted">Belum ada riwayat kuis.</li>';
         return `
             <div class="card">
                 <h2>Profil Peserta &amp; Perkembangan</h2>
                 <div class="stats-grid">
                     <div class="stat-box"><div class="stat-label">Nama</div><div class="stat-value" style="font-size:1.05rem">${escapeHtml(state.user.full_name)}</div></div>
-                    <div class="stat-box"><div class="stat-label">Level &amp; XP</div><div class="stat-value" style="color:var(--emerald)">Lv.${state.user.level} â€¢ ${state.user.xp} XP</div></div>
+                    <div class="stat-box"><div class="stat-label">Level &amp; XP</div><div class="stat-value" style="color:var(--emerald)">Lv.${state.user.level} • ${state.user.xp} XP</div></div>
                     <div class="stat-box"><div class="stat-label">Progres Modul</div><div class="stat-value" style="color:var(--primary)">${completedCount} / ${totalModules}</div></div>
                 </div>
                 <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -141,7 +141,7 @@ function renderDashboard() {
                     return `
                         <div class="stat-box" style="cursor:pointer;" data-goto="${s.id}">
                             <span class="tier-badge tier-emerald">${s.tier}</span>
-                            ${done ? ' <strong style="color:var(--emerald)">âœ“</strong>' : ''}
+                            ${done ? ' <strong style="color:var(--emerald)">✓</strong>' : ''}
                             <div style="font-weight:700; margin:0.35rem 0 0.2rem;">${s.title}</div>
                             <div class="text-muted" style="font-size:0.8rem;">${s.subtitle}</div>
                         </div>
@@ -171,8 +171,8 @@ function renderStage(stage, stageNum) {
         <div class="card" id="lesson-body">
             ${stage.contentHtml}
             <div style="border-top:1px solid var(--border); padding-top:1rem; margin-top:1.25rem; display:flex; justify-content:space-between; align-items:center;">
-                <span class="text-muted">${isRead ? 'âœ“ Materi selesai dibaca (+25 XP)' : 'Tandai selesai membaca (+25 XP)'}</span>
-                <button class="btn ${isRead ? 'btn-ghost' : 'btn-success'}" id="btn-mark-read" ${isRead ? 'disabled' : ''}>${isRead ? 'Sudah Dibaca âœ“' : 'Selesai Membaca (+25 XP)'}</button>
+                <span class="text-muted">${isRead ? '✓ Materi selesai dibaca (+25 XP)' : 'Tandai selesai membaca (+25 XP)'}</span>
+                <button class="btn ${isRead ? 'btn-ghost' : 'btn-success'}" id="btn-mark-read" ${isRead ? 'disabled' : ''}>${isRead ? 'Sudah Dibaca ✓' : 'Selesai Membaca (+25 XP)'}</button>
             </div>
         </div>
         <div class="card" id="lab-card">
@@ -181,7 +181,7 @@ function renderStage(stage, stageNum) {
             <div id="interactive-lab-container"></div>
         </div>
         <div class="card" id="quiz-card">
-            <h2>Kuis Pemahaman â€” Tahap ${stageNum}</h2>
+            <h2>Kuis Pemahaman — Tahap ${stageNum}</h2>
             <form id="quiz-form">
                 ${stage.quiz.map((q, qIdx) => `
                     <div class="quiz-question" data-qidx="${qIdx}">
@@ -227,7 +227,7 @@ function renderStage(stage, stageNum) {
             const res = await recordQuizAttempt(state.user.id, stage.id, score, stage.quiz.length);
             state.user = res.user; state.progress = getUserProgress(state.user.id);
             renderTopbar(); renderSidebar();
-            resEl.innerHTML = `<div class="callout callout-info"><strong>Skor: ${score}/${stage.quiz.length}</strong> â€” +${res.xpEarned} XP!</div>`;
+            resEl.innerHTML = `<div class="callout callout-info"><strong>Skor: ${score}/${stage.quiz.length}</strong> — +${res.xpEarned} XP!</div>`;
         } else {
             resEl.innerHTML = `<div class="callout callout-info"><strong>Skor: ${score}/${stage.quiz.length}</strong>. Daftar/Masuk untuk menyimpan XP!</div>`;
         }

@@ -1,7 +1,7 @@
 export const SYLLABUS = [
     {
         id: 'act-1-mort',
-        tier: 'Tahap 1 â€¢ Tabel Mortalita',
+        tier: 'Tahap 1 • Tabel Mortalita',
         title: '1. Tabel Mortalita &amp; Peluang Hidup ($l_x, q_x, p_x$)',
         subtitle: 'Fungsi ketahanan hidup, peluang bertahan $_t p_x$, dan peluang meninggal $_t q_x$',
         xpReward: 100,
@@ -10,7 +10,7 @@ export const SYLLABUS = [
             <p>Fondasi utama matematika aktuaria adalah mengukur peluang seseorang berusia $x$ tahun untuk tetap hidup atau meninggal dalam rentang waktu tertentu menggunakan <strong>Tabel Mortalita (Life Table)</strong>.</p>
 
             <details class="spoiler">
-                <summary>ðŸ’¡ Definisi Sederhana: Apa itu $l_x, d_x, p_x, q_x$?</summary>
+                <summary>💡 Definisi Sederhana: Apa itu $l_x, d_x, p_x, q_x$?</summary>
                 <div class="spoiler-body">
                     <p>Bayangkan kita memantau $l_0 = 100.000$ bayi yang lahir bersamaan. Pada usia $x$, yang masih hidup berjumlah $l_x$. Di antara usia $x$ dan $x+1$, sebanyak $d_x = l_x - l_{x+1}$ orang meninggal. Maka peluang meninggal dalam 1 tahun adalah $q_x = \frac{d_x}{l_x}$, dan peluang selamat adalah $p_x = 1 - q_x = \frac{l_{x+1}}{l_x}$.</p>
                 </div>
@@ -22,7 +22,7 @@ export const SYLLABUS = [
             <p>Untuk penundaan $u$ tahun lalu meninggal dalam $t$ tahun berikutnya: $ {}_{u|t} q_x = {}_u p_x \cdot {}_t q_{x+u} = \frac{l_{x+u} - l_{x+u+t}}{l_x}$.</p>
 
             <details class="spoiler">
-                <summary>ðŸ”„ Contoh Soal Bolak-Balik: Membaca Tabel Mortalita</summary>
+                <summary>🔄 Contoh Soal Bolak-Balik: Membaca Tabel Mortalita</summary>
                 <div class="spoiler-body">
                     <p><strong>Soal Maju (Cari $ {}_2 p_{30}$ dan $ {}_2 q_{30}$):</strong> Diketahui $l_{30} = 95.000$, $l_{31} = 94.810$, dan $l_{32} = 94.600$. Hitung peluang seseorang usia 30 hidup hingga usia 32 ($ {}_2 p_{30}$) dan peluang meninggal sebelum usia 32 ($ {}_2 q_{30}$).</p>
                     <p><strong>Penyelesaian:</strong> $ {}_2 p_{30} = \frac{94.600}{95.000} = 0{,}99579$, dan $ {}_2 q_{30} = 1 - 0{,}99579 = 0{,}00421$.</p>
@@ -58,7 +58,7 @@ export const SYLLABUS = [
     },
     {
         id: 'act-2-force',
-        tier: 'Tahap 2 â€¢ Mortalita Kontinu',
+        tier: 'Tahap 2 • Mortalita Kontinu',
         title: '2. Laju Mortalita ($\mu_x$) &amp; Hukum Mortalita',
         subtitle: 'Force of mortality, De Moivre, Eksponensial, &amp; Gompertz-Makeham',
         xpReward: 120,
@@ -67,7 +67,7 @@ export const SYLLABUS = [
             <p>Untuk analisis waktu kontinu, tabel diskrit digantikan oleh fungsi ketahanan hidup $S(x)$ dan <strong>laju mortalita sesaat</strong> (<em>force of mortality</em>) $\mu_x$.</p>
 
             <details class="spoiler">
-                <summary>ðŸ’¡ Definisi Sederhana: Apa itu Force of Mortality $\mu_x$?</summary>
+                <summary>💡 Definisi Sederhana: Apa itu Force of Mortality $\mu_x$?</summary>
                 <div class="spoiler-body">
                     <p>Bayangkan $\mu_x$ sebagai "kecepatan risiko kematian sesaat" tepat pada usia $x$. Semakin tua usia seseorang, umumnya nilai $\mu_x$ meningkat tajam (kecuali pada masa bayi yang sempat menurun terlebih dahulu).</p>
                 </div>
@@ -79,7 +79,7 @@ export const SYLLABUS = [
             <p>Dua model klasik: <strong>Eksponensial Konstan</strong> ($\mu_x = \mu \implies {}_t p_x = e^{-\mu t}$) dan <strong>Gompertz</strong> ($\mu_x = B c^x$, dengan $B>0, c>1$).</p>
 
             <details class="spoiler">
-                <summary>ðŸ”„ Contoh Soal Bolak-Balik: Mortalita Konstan &amp; De Moivre</summary>
+                <summary>🔄 Contoh Soal Bolak-Balik: Mortalita Konstan &amp; De Moivre</summary>
                 <div class="spoiler-body">
                     <p><strong>Soal Maju (Cari $ {}_{10} p_{30}$ pada Mortalita Konstan):</strong> Jika laju mortalita konstan $\mu = 0{,}02\text{/tahun}$, hitung peluang hidup 10 tahun ke depan.</p>
                     <p><strong>Penyelesaian:</strong> $ {}_{10} p_{30} = e^{-0{,}02 \times 10} = e^{-0{,}2} \approx 0{,}8187$.</p>
@@ -115,16 +115,16 @@ export const SYLLABUS = [
     },
     {
         id: 'act-3-lifeann',
-        tier: 'Tahap 3 â€¢ Anuitas Hidup',
+        tier: 'Tahap 3 • Anuitas Hidup',
         title: '3. Anuitas Hidup (*Life Annuities*: $\ddot{a}_x, a_x$)',
         subtitle: 'Nilai sekarang aktuaria (APV) dari pembayaran berkala selama masih hidup',
         xpReward: 130,
         labId: 'lab-act-ann',
         contentHtml: `
-            <p>Berbeda dengan anuitas pasti di matematika keuangan yang dibayar pasti selama $n$ tahun, <strong>anuitas hidup</strong> (<em>life annuity</em>) hanya dibayarkan jika peserta masih hidup pada tanggal jatuh tempoâ€”misalnya uang pensiun bulanan.</p>
+            <p>Berbeda dengan anuitas pasti di matematika keuangan yang dibayar pasti selama $n$ tahun, <strong>anuitas hidup</strong> (<em>life annuity</em>) hanya dibayarkan jika peserta masih hidup pada tanggal jatuh tempo—misalnya uang pensiun bulanan.</p>
 
             <details class="spoiler">
-                <summary>ðŸ’¡ Definisi Sederhana: Faktor Diskon Aktuaria $_k E_x$</summary>
+                <summary>💡 Definisi Sederhana: Faktor Diskon Aktuaria $_k E_x$</summary>
                 <div class="spoiler-body">
                     <p>Jika Anda dijanjikan Rp1 pada $k$ tahun lagi <em>hanya jika Anda masih hidup</em>, nilai wajarnya hari ini bukan sekadar $v^k = (1+i)^{-k}$, melainkan dikalikan lagi dengan peluang Anda hidup $k$ tahun lagi ($ {}_k p_x$). Inilah <strong>pure endowment</strong>: $ {}_k E_x = v^k \cdot {}_k p_x$.</p>
                 </div>
@@ -135,7 +135,7 @@ export const SYLLABUS = [
             $$\ddot{a}_x = \sum_{k=0}^{\infty} v^k \, {}_k p_x = 1 + \sum_{k=1}^{\infty} {}_k E_x, \qquad a_x = \sum_{k=1}^{\infty} v^k \, {}_k p_x = \ddot{a}_x - 1$$
 
             <details class="spoiler">
-                <summary>ðŸ”„ Contoh Soal Bolak-Balik: Anuitas Hidup Berjangka 2 Tahun</summary>
+                <summary>🔄 Contoh Soal Bolak-Balik: Anuitas Hidup Berjangka 2 Tahun</summary>
                 <div class="spoiler-body">
                     <p><strong>Soal Maju (Hitung $\ddot{a}_{x:\overline{2}|}$):</strong> Diketahui $v = 0{,}95$ dan $p_x = 0{,}98$. Hitung nilai sekarang aktuaria anuitas awal 2 tahun (pembayaran di $t=0$ dan $t=1$ jika hidup) sebesar Rp1 per tahun.</p>
                     <p><strong>Penyelesaian:</strong> $\ddot{a}_{x:\overline{2}|} = 1 + v \cdot p_x = 1 + 0{,}95(0{,}98) = 1 + 0{,}931 = 1{,}931$.</p>
@@ -171,7 +171,7 @@ export const SYLLABUS = [
     },
     {
         id: 'act-4-lifeins',
-        tier: 'Tahap 4 â€¢ Asuransi Jiwa',
+        tier: 'Tahap 4 • Asuransi Jiwa',
         title: '4. Asuransi Jiwa &amp; Identitas Aktuaria ($A_x$)',
         subtitle: 'Asuransi seumur hidup, berjangka, dwiguna, &amp; identitas $A_x = 1 - d\\ddot{a}_x$',
         xpReward: 130,
@@ -180,7 +180,7 @@ export const SYLLABUS = [
             <p><strong>Asuransi jiwa</strong> memberikan santunan uang pertanggungan sebesar 1 pada akhir tahun kematian peserta. Nilai sekarang aktuarianya dilambangkan dengan $A_x$.</p>
 
             <details class="spoiler">
-                <summary>ðŸ’¡ Definisi Sederhana: Mengapa Ada Identitas $A_x = 1 - d\ddot{a}_x$?</summary>
+                <summary>💡 Definisi Sederhana: Mengapa Ada Identitas $A_x = 1 - d\ddot{a}_x$?</summary>
                 <div class="spoiler-body">
                     <p>Bayangkan Anda mendepositokan Rp1 di bank dengan tingkat diskon $d = \frac{i}{1+i}$. Setiap awal tahun selama Anda masih hidup, Anda mengambil bunganya $d$ (nilai sekarangnya $d\ddot{a}_x$). Tepat saat Anda meninggal, pokok Rp1 itu diserahkan kepada ahli waris (nilai sekarangnya $A_x$). Jadi Rp1 hari ini $=$ bunga yang diambil ($d\ddot{a}_x$) $+$ santunan kematian ($A_x$)!</p>
                 </div>
@@ -192,7 +192,7 @@ export const SYLLABUS = [
             <p>Asuransi Dwiguna (<em>Endowment</em>) $n$-tahun menggabungkan berjangka dan <em>pure endowment</em>: $A_{x:\overline{n}|} = A_{x:\overline{n}|}^1 + {}_n E_x$.</p>
 
             <details class="spoiler">
-                <summary>ðŸ”„ Contoh Soal Bolak-Balik: Menggunakan Identitas $A_x = 1 - d\ddot{a}_x$</summary>
+                <summary>🔄 Contoh Soal Bolak-Balik: Menggunakan Identitas $A_x = 1 - d\ddot{a}_x$</summary>
                 <div class="spoiler-body">
                     <p><strong>Soal Maju (Cari $A_x$ dari $\ddot{a}_x$):</strong> Diketahui $d = 0{,}05$ dan $\ddot{a}_x = 14$. Hitung nilai premi tunggal bersih $A_x$ untuk santunan Rp1.</p>
                     <p><strong>Penyelesaian:</strong> $A_x = 1 - 0{,}05(14) = 1 - 0{,}70 = 0{,}30$.</p>
@@ -228,7 +228,7 @@ export const SYLLABUS = [
     },
     {
         id: 'act-5-prem',
-        tier: 'Tahap 5 â€¢ Premi & Cadangan',
+        tier: 'Tahap 5 • Premi & Cadangan',
         title: '5. Premi Bersih &amp; Cadangan Premi ($P_x, {}_t V_x$)',
         subtitle: 'Prinsip ekuivalensi aktuaria, premi tahunan, &amp; cadangan prospektif',
         xpReward: 140,
@@ -237,7 +237,7 @@ export const SYLLABUS = [
             <p>Sebagian besar nasabah tidak membayar asuransi secara tunai sekaligus, melainkan dicicil sebagai <strong>premi tahunan</strong> selama masih hidup. Perusahaan asuransi juga wajib menyisihkan <strong>cadangan premi</strong> (<em>reserve</em>) untuk kewajiban klaim di masa depan.</p>
 
             <details class="spoiler">
-                <summary>ðŸ’¡ Definisi Sederhana: Prinsip Ekuivalensi &amp; Cadangan</summary>
+                <summary>💡 Definisi Sederhana: Prinsip Ekuivalensi &amp; Cadangan</summary>
                 <div class="spoiler-body">
                     <p><strong>Prinsip Ekuivalensi</strong> berarti adil secara ekspektasi: <em>Nilai sekarang premi yang dibayar nasabah = Nilai sekarang santunan yang dibayar perusahaan</em>. Karena risiko kematian makin besar di usia tua sementara premi dibayar rata tiap tahun, kelebihan premi di tahun-tahun awal disimpan sebagai <strong>Cadangan ($_t V_x$)</strong>.</p>
                 </div>
@@ -248,7 +248,7 @@ export const SYLLABUS = [
             $$P_x = \frac{A_x}{\ddot{a}_x} = \frac{1}{\ddot{a}_x} - d, \qquad {}_t V_x = A_{x+t} - P_x \,\ddot{a}_{x+t} = 1 - \frac{\ddot{a}_{x+t}}{\ddot{a}_x}$$
 
             <details class="spoiler">
-                <summary>ðŸ”„ Contoh Soal Bolak-Balik: Premi Bersih &amp; Cadangan</summary>
+                <summary>🔄 Contoh Soal Bolak-Balik: Premi Bersih &amp; Cadangan</summary>
                 <div class="spoiler-body">
                     <p><strong>Soal Maju (Cari Premi Tahunan $P_x$ dan Cadangan $ {}_t V_x$):</strong> Diketahui $\ddot{a}_{30} = 20$, $A_{30} = 0{,}24$, dan pada 10 tahun kemudian $\ddot{a}_{40} = 17$, $A_{40} = 0{,}354$. Hitung $P_{30}$ dan cadangan $ {}_{10} V_{30}$ untuk santunan Rp1.</p>
                     <p><strong>Penyelesaian:</strong> $P_{30} = \frac{0{,}24}{20} = 0{,}012$. Cadangan prospektif pada $t=10$: $ {}_{10} V_{30} = 0{,}354 - 0{,}012(17) = 0{,}354 - 0{,}204 = 0{,}150$.</p>
@@ -284,7 +284,7 @@ export const SYLLABUS = [
     },
     {
         id: 'act-6-risk',
-        tier: 'Tahap 6 â€¢ Teori Risiko Aktuaria',
+        tier: 'Tahap 6 • Teori Risiko Aktuaria',
         title: '6. Teori Risiko &amp; Model Kerugian Agregat',
         subtitle: 'Model risiko kolektif $S = \\sum X_i$, rata-rata, varians, &amp; loading premi',
         xpReward: 150,
@@ -293,7 +293,7 @@ export const SYLLABUS = [
             <p>Untuk asuransi umum (kendaraan, kesehatan, kebakaran), baik <strong>frekuensi klaim ($N$)</strong> maupun <strong>besar tiap klaim ($X_i$)</strong> bersifat acak. Total kerugian agregat dalam satu periode adalah $S = X_1 + X_2 + \dots + X_N$.</p>
 
             <details class="spoiler">
-                <summary>ðŸ’¡ Definisi Sederhana: Mengapa Butuh Risk Loading $\theta$?</summary>
+                <summary>💡 Definisi Sederhana: Mengapa Butuh Risk Loading $\theta$?</summary>
                 <div class="spoiler-body">
                     <p>Jika perusahaan hanya menagih premi sama persis dengan rata-rata klaim $E[S]$ (premi murni), maka ketika terjadi tahun yang sedikit lebih sial dari rata-rata, perusahaan bisa bangkrut! Oleh karena itu, perusahaan menambahkan bantalan keamanan (*security/risk loading*) $\theta > 0$ sehingga premi total menjadi $(1+\theta)E[S]$.</p>
                 </div>
@@ -306,7 +306,7 @@ export const SYLLABUS = [
             $$\text{Var}(S) = \lambda \cdot E[X^2] = \lambda \left(\text{Var}(X) + (E[X])^2\right)$$
 
             <details class="spoiler">
-                <summary>ðŸ”„ Contoh Soal Bolak-Balik: Kerugian Agregat Compound Poisson</summary>
+                <summary>🔄 Contoh Soal Bolak-Balik: Kerugian Agregat Compound Poisson</summary>
                 <div class="spoiler-body">
                     <p><strong>Soal Maju (Hitung $E[S]$ dan $\text{Var}(S)$):</strong> Banyaknya klaim $N \sim \text{Poisson}(\lambda = 10)$. Tiap klaim memiliki $E[X] = 5$ dan $\text{Var}(X) = 15$. Hitung $E[S]$ dan $\text{Var}(S)$.</p>
                     <p><strong>Penyelesaian:</strong> $E[S] = 10 \times 5 = 50$. Karena $E[X^2] = \text{Var}(X) + (E[X])^2 = 15 + 25 = 40$, maka $\text{Var}(S) = 10 \times 40 = 400$ ($\text{SD}(S) = 20$).</p>
