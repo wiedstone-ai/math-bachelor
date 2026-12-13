@@ -205,6 +205,7 @@ function renderTopbar() {
                 <span><strong>${escapeHtml(state.user.full_name)}</strong></span>
                 <span class="xp-chip">Lv.${state.user.level} • ${state.user.xp} XP</span>
             </div>
+            <a href="settings.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">⚙ Pengaturan</a>
             <button class="btn btn-sm btn-ghost" id="btn-logout">Keluar</button>
         `;
         document.getElementById('btn-logout').onclick = () => {

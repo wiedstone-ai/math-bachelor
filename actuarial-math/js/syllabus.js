@@ -1,4 +1,4 @@
-﻿export const SYLLABUS = [
+export const SYLLABUS = [
     {
         id: 'act-1-mort',
         tier: 'Tahap 1 â€¢ Tabel Mortalita',

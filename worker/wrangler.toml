@@ -1,0 +1,11 @@
+name = "math-bachelor-reminder"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = ["0 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "math_bachelor_reminders"
+database_id = "GANTI_DENGAN_DATABASE_ID_DARI_WRANGLER"

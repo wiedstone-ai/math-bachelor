@@ -141,6 +141,17 @@ function createSchema() {
             taken_at TEXT DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(user_id) REFERENCES users(id)
         );
+
+        CREATE TABLE IF NOT EXISTS user_settings (
+            user_id INTEGER PRIMARY KEY,
+            reminder_enabled INTEGER DEFAULT 0,
+            reminder_channel TEXT DEFAULT 'telegram',
+            reminder_target TEXT DEFAULT '',
+            discord_mode TEXT DEFAULT 'webhook',
+            reminder_hour INTEGER DEFAULT 19,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES users(id)
+        );
     `);
 }
 
@@ -331,4 +342,53 @@ export function getAllUsersAdmin() {
         GROUP BY u.id
         ORDER BY u.xp DESC, u.id ASC
     `);
+}
+
+export async function changeUserPassword(userId, oldPassword, newPassword) {
+    const user = queryOne('SELECT * FROM users WHERE id = ?', [userId]);
+    if (!user) throw new Error('Akun peserta tidak ditemukan.');
+    const oldHash = await hashPassword(oldPassword);
+    if (user.password_hash !== oldHash) {
+        throw new Error('Password lama tidak sesuai.');
+    }
+    if (!newPassword || newPassword.length < 4) {
+        throw new Error('Password baru minimal 4 karakter.');
+    }
+    const newHash = await hashPassword(newPassword);
+    db.run('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, userId]);
+    await persistDatabase();
+    return true;
+}
+
+export function getUserSettings(userId) {
+    const row = queryOne('SELECT * FROM user_settings WHERE user_id = ?', [userId]);
+    return row || {
+        user_id: userId,
+        reminder_enabled: 0,
+        reminder_channel: 'telegram',
+        reminder_target: '',
+        discord_mode: 'webhook',
+        reminder_hour: 19
+    };
+}
+
+export async function saveUserSettings(userId, { enabled, channel, target, discordMode, hour }) {
+    const existing = queryOne('SELECT user_id FROM user_settings WHERE user_id = ?', [userId]);
+    if (existing) {
+        db.run(
+            `UPDATE user_settings
+             SET reminder_enabled = ?, reminder_channel = ?, reminder_target = ?,
+                 discord_mode = ?, reminder_hour = ?, updated_at = CURRENT_TIMESTAMP
+             WHERE user_id = ?`,
+            [enabled ? 1 : 0, channel, target.trim(), discordMode || 'webhook', Number(hour), userId]
+        );
+    } else {
+        db.run(
+            `INSERT INTO user_settings (user_id, reminder_enabled, reminder_channel, reminder_target, discord_mode, reminder_hour)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [userId, enabled ? 1 : 0, channel, target.trim(), discordMode || 'webhook', Number(hour)]
+        );
+    }
+    await persistDatabase();
+    return getUserSettings(userId);
 }
