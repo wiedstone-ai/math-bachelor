@@ -7,8 +7,9 @@ import {
     xpProgressInLevel,
     exportSqliteFile,
     importSqliteFile,
-    getDatabaseStats
-} from './db.js?v=1';
+    getDatabaseStats,
+    clearUserLocalCache
+} from './db.js?v=2';
 
 const SESSION_KEY = 'mathbachelor_current_user_id';
 
@@ -211,7 +212,7 @@ function renderTopbar() {
         document.getElementById('btn-logout').onclick = () => {
             state.user = null;
             state.progress = {};
-            localStorage.removeItem(SESSION_KEY);
+            clearUserLocalCache();
             renderAll();
         };
     } else {

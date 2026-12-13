@@ -34,7 +34,7 @@ async function boot() {
         if (savedUserId) {
             state.user = getUserById(Number(savedUserId));
             if (state.user) state.progress = getUserProgress(state.user.id);
-            else localStorage.removeItem(SESSION_KEY);
+            else localStorage.removeItem(SESSION_KEY); localStorage.removeItem('mathbachelor_gs_cache_v1');
         }
     } catch (err) {
         mainContent.innerHTML = `<div class="card"><div class="alert-error">${err.message}</div></div>`;
@@ -66,7 +66,7 @@ function renderTopbar() {
             <button class="btn btn-sm btn-ghost" id="btn-logout">Keluar</button>
         `;
         document.getElementById('btn-dashboard').onclick = () => { state.activeView = 'dashboard'; renderAll(); };
-        document.getElementById('btn-logout').onclick = () => { state.user = null; state.progress = {}; localStorage.removeItem(SESSION_KEY); renderAll(); };
+        document.getElementById('btn-logout').onclick = () => { state.user = null; state.progress = {}; localStorage.removeItem(SESSION_KEY); localStorage.removeItem('mathbachelor_gs_cache_v1'); renderAll(); };
     } else {
         topbarRight.innerHTML = `
             <a href="../index.html" class="btn btn-sm btn-ghost" style="text-decoration:none;">â† Portal</a>
@@ -170,7 +170,7 @@ function renderDashboard() {
     document.getElementById('input-import-db').onchange = async (e) => {
         if (!e.target.files[0]) return;
         await importSqliteFile(await e.target.files[0].arrayBuffer());
-        state.user = null; state.progress = {}; localStorage.removeItem(SESSION_KEY); renderAll();
+        state.user = null; state.progress = {}; localStorage.removeItem(SESSION_KEY); localStorage.removeItem('mathbachelor_gs_cache_v1'); renderAll();
     };
 }
 

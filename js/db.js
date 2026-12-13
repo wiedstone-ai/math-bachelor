@@ -1,68 +1,91 @@
 /**
- * db.js — Unified Persistent SQLite Engine for Math Bachelor Portal
- * Satu database SQLite terpadu (MathBachelorSQLiteStore / math_bachelor_db_v1)
- * untuk seluruh mata kuliah di dalam folder math-bachelor.
+ * db.js — Unified Google Sheet (via Google Apps Script) + localStorage Cache Engine
+ * Menggantikan sql.js WASM agar performa jauh lebih cepat dan data tersimpan terpusat di Google Sheet.
+ * Progress & cache user disimpan di localStorage dan dihapus otomatis saat logout.
  */
 
-const DB_IDB_NAME = 'MathBachelorSQLiteStore';
-const DB_IDB_STORE = 'sqlite_files';
-const DB_IDB_KEY = 'math_bachelor_db_v1';
-const SQL_JS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/';
+const GAS_WEBAPP_URL = '';
+const GAS_URL_KEY = 'mathbachelor_gas_url';
+const SESSION_KEY = 'mathbachelor_current_user_id';
+const CACHE_KEY = 'mathbachelor_gs_cache_v1';
 
-let SQL = null;
-let db = null;
+let cache = {
+    user: null,
+    progress: {},
+    history: [],
+    settings: null,
+    stats: { usersCount: 0, progressCount: 0, historyCount: 0 }
+};
 
-function openIDB() {
-    return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-            const idb = req.result;
-            if (!idb.objectStoreNames.contains(DB_IDB_STORE)) {
-                idb.createObjectStore(DB_IDB_STORE);
-            }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-    });
+export function getGasUrl() {
+    return (localStorage.getItem(GAS_URL_KEY) || GAS_WEBAPP_URL).trim();
 }
 
-async function loadFromIDB() {
-    try {
-        const idb = await openIDB();
-        return new Promise((resolve, reject) => {
-            const tx = idb.transaction(DB_IDB_STORE, 'readonly');
-            const store = tx.objectStore(DB_IDB_STORE);
-            const req = store.get(DB_IDB_KEY);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => reject(req.error);
-        });
-    } catch (err) {
-        const b64 = localStorage.getItem(DB_IDB_KEY);
-        if (!b64) return null;
-        const bin = atob(b64);
-        const arr = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        return arr;
-    }
+export function setGasUrl(url) {
+    const clean = String(url || '').trim();
+    if (clean) localStorage.setItem(GAS_URL_KEY, clean);
+    else localStorage.removeItem(GAS_URL_KEY);
 }
 
-async function saveToIDB(uint8Array) {
+function loadCacheFromStorage() {
     try {
-        const idb = await openIDB();
-        return new Promise((resolve, reject) => {
-            const tx = idb.transaction(DB_IDB_STORE, 'readwrite');
-            const store = tx.objectStore(DB_IDB_STORE);
-            const req = store.put(uint8Array, DB_IDB_KEY);
-            req.onsuccess = () => resolve(true);
-            req.onerror = () => reject(req.error);
-        });
-    } catch (err) {
-        let bin = '';
-        for (let i = 0; i < uint8Array.length; i++) {
-            bin += String.fromCharCode(uint8Array[i]);
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            cache = {
+                user: parsed.user || null,
+                progress: parsed.progress || {},
+                history: parsed.history || [],
+                settings: parsed.settings || null,
+                stats: parsed.stats || { usersCount: 0, progressCount: 0, historyCount: 0 }
+            };
         }
-        localStorage.setItem(DB_IDB_KEY, btoa(bin));
+    } catch (_) {
+        clearUserLocalCache();
     }
+}
+
+function saveCacheToStorage() {
+    try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    } catch (_) {
+        // Ignore storage quota errors
+    }
+}
+
+export function clearUserLocalCache() {
+    cache = {
+        user: null,
+        progress: {},
+        history: [],
+        settings: null,
+        stats: { usersCount: 0, progressCount: 0, historyCount: 0 }
+    };
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(SESSION_KEY);
+}
+
+async function callGas(payload) {
+    const url = getGasUrl();
+    if (!url) {
+        throw new Error('URL Google Apps Script (/exec) belum dikonfigurasi. Deploy gas/Code.gs lalu pasang URL-nya.');
+    }
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch (_) {
+        throw new Error('Respons Google Apps Script bukan JSON valid. Pastikan Web App diakses "Anyone".');
+    }
+    if (!data.ok) {
+        throw new Error(data.error || 'Terjadi kesalahan pada Google Apps Script.');
+    }
+    return data;
 }
 
 async function hashPassword(password) {
@@ -81,288 +104,135 @@ async function hashPassword(password) {
     return 'fb_' + Math.abs(hash).toString(16);
 }
 
+function applyBundle(bundle) {
+    if (!bundle) return;
+    cache.user = bundle.user || null;
+    cache.progress = bundle.progress || {};
+    cache.history = bundle.history || [];
+    cache.settings = bundle.settings || null;
+    saveCacheToStorage();
+}
+
 export function calculateLevel(xp) {
-    return Math.floor(Math.max(0, xp) / 100) + 1;
+    return Math.floor(Math.max(0, Number(xp) || 0) / 100) + 1;
 }
 
 export function xpProgressInLevel(xp) {
-    const currentLevelXp = Math.max(0, xp) % 100;
+    const currentLevelXp = Math.max(0, Number(xp) || 0) % 100;
     return { current: currentLevelXp, target: 100, percent: currentLevelXp };
 }
 
 export async function initDatabase() {
-    if (db) return db;
-    if (typeof window.initSqlJs !== 'function') {
-        throw new Error('Library sql.js gagal dimuat. Pastikan koneksi internet aktif.');
+    const savedUserId = localStorage.getItem(SESSION_KEY);
+    if (!savedUserId) {
+        clearUserLocalCache();
+        return true;
     }
-    SQL = await window.initSqlJs({
-        locateFile: file => `${SQL_JS_CDN}${file}`
-    });
-    const savedBytes = await loadFromIDB();
-    db = savedBytes ? new SQL.Database(new Uint8Array(savedBytes)) : new SQL.Database();
-    createSchema();
-    await persistDatabase();
-    return db;
-}
-
-function createSchema() {
-    db.run(`
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            email TEXT UNIQUE NOT NULL,
-            full_name TEXT NOT NULL,
-            birth_date TEXT NOT NULL,
-            password_hash TEXT NOT NULL,
-            level INTEGER DEFAULT 1,
-            xp INTEGER DEFAULT 0,
-            created_at TEXT DEFAULT CURRENT_TIMESTAMP
-        );
-
-        CREATE TABLE IF NOT EXISTS user_progress (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            module_id TEXT NOT NULL,
-            lesson_read INTEGER DEFAULT 0,
-            quiz_best_score INTEGER DEFAULT 0,
-            quiz_attempts INTEGER DEFAULT 0,
-            completed INTEGER DEFAULT 0,
-            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE(user_id, module_id),
-            FOREIGN KEY(user_id) REFERENCES users(id)
-        );
-
-        CREATE TABLE IF NOT EXISTS quiz_history (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            module_id TEXT NOT NULL,
-            score INTEGER NOT NULL,
-            total_questions INTEGER NOT NULL,
-            xp_earned INTEGER NOT NULL,
-            taken_at TEXT DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(user_id) REFERENCES users(id)
-        );
-
-        CREATE TABLE IF NOT EXISTS user_settings (
-            user_id INTEGER PRIMARY KEY,
-            reminder_enabled INTEGER DEFAULT 0,
-            reminder_channel TEXT DEFAULT 'telegram',
-            reminder_target TEXT DEFAULT '',
-            discord_mode TEXT DEFAULT 'webhook',
-            reminder_hour INTEGER DEFAULT 19,
-            updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(user_id) REFERENCES users(id)
-        );
-    `);
-}
-
-export async function persistDatabase() {
-    if (!db) return;
-    await saveToIDB(db.export());
-}
-
-function queryAll(sql, params = []) {
-    const stmt = db.prepare(sql);
-    stmt.bind(params);
-    const rows = [];
-    while (stmt.step()) rows.push(stmt.getAsObject());
-    stmt.free();
-    return rows;
-}
-
-function queryOne(sql, params = []) {
-    const rows = queryAll(sql, params);
-    return rows.length > 0 ? rows[0] : null;
+    loadCacheFromStorage();
+    const url = getGasUrl();
+    if (url && (!cache.user || Number(cache.user.id) !== Number(savedUserId))) {
+        try {
+            const res = await callGas({ action: 'getUserBundle', userId: Number(savedUserId) });
+            applyBundle(res.bundle);
+        } catch (_) {
+            clearUserLocalCache();
+        }
+    }
+    return true;
 }
 
 export async function registerUser({ email, fullName, birthDate, password }) {
-    const cleanEmail = email.trim().toLowerCase();
-    if (queryOne('SELECT id FROM users WHERE email = ?', [cleanEmail])) {
-        throw new Error('Email sudah terdaftar. Silakan masuk (Login).');
-    }
     const passwordHash = await hashPassword(password);
-    db.run(
-        `INSERT INTO users (email, full_name, birth_date, password_hash, level, xp)
-         VALUES (?, ?, ?, ?, 1, 0)`,
-        [cleanEmail, fullName.trim(), birthDate, passwordHash]
-    );
-    await persistDatabase();
-    return getUserByEmail(cleanEmail);
+    const res = await callGas({
+        action: 'register',
+        email: email.trim().toLowerCase(),
+        fullName: fullName.trim(),
+        birthDate,
+        passwordHash
+    });
+    applyBundle(res.bundle);
+    return cache.user;
 }
 
 export async function loginUser({ email, password }) {
-    const cleanEmail = email.trim().toLowerCase();
-    const user = queryOne('SELECT * FROM users WHERE email = ?', [cleanEmail]);
-    if (!user) throw new Error('Email tidak ditemukan.');
     const passwordHash = await hashPassword(password);
-    if (user.password_hash !== passwordHash) throw new Error('Password salah.');
-    return sanitizeUser(user);
+    const res = await callGas({
+        action: 'login',
+        email: email.trim().toLowerCase(),
+        passwordHash
+    });
+    applyBundle(res.bundle);
+    return cache.user;
 }
 
 export function getUserById(userId) {
-    const user = queryOne('SELECT * FROM users WHERE id = ?', [userId]);
-    return user ? sanitizeUser(user) : null;
-}
-
-export function getUserByEmail(email) {
-    const user = queryOne('SELECT * FROM users WHERE email = ?', [email.trim().toLowerCase()]);
-    return user ? sanitizeUser(user) : null;
-}
-
-function sanitizeUser(row) {
-    return {
-        id: row.id,
-        email: row.email,
-        full_name: row.full_name,
-        birth_date: row.birth_date,
-        level: row.level,
-        xp: row.xp,
-        created_at: row.created_at
-    };
+    if (cache.user && Number(cache.user.id) === Number(userId)) {
+        return cache.user;
+    }
+    return null;
 }
 
 export function getUserProgress(userId) {
-    const rows = queryAll('SELECT * FROM user_progress WHERE user_id = ?', [userId]);
-    const map = {};
-    for (const r of rows) map[r.module_id] = r;
-    return map;
+    if (cache.user && Number(cache.user.id) === Number(userId)) {
+        return cache.progress || {};
+    }
+    return {};
 }
 
 export function getQuizHistory(userId, limit = 15) {
-    return queryAll(
-        `SELECT * FROM quiz_history WHERE user_id = ? ORDER BY id DESC LIMIT ?`,
-        [userId, limit]
-    );
+    if (cache.user && Number(cache.user.id) === Number(userId)) {
+        return (cache.history || []).slice(0, limit);
+    }
+    return [];
 }
 
 export async function markLessonRead(userId, moduleId) {
-    const existing = queryOne(
-        'SELECT * FROM user_progress WHERE user_id = ? AND module_id = ?',
-        [userId, moduleId]
-    );
-    let xpAdded = 0;
-    if (!existing) {
-        db.run(
-            `INSERT INTO user_progress (user_id, module_id, lesson_read, completed) VALUES (?, ?, 1, 0)`,
-            [userId, moduleId]
-        );
-        xpAdded = 25;
-    } else if (!existing.lesson_read) {
-        db.run(
-            `UPDATE user_progress SET lesson_read = 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND module_id = ?`,
-            [userId, moduleId]
-        );
-        xpAdded = 25;
-    }
-    if (xpAdded > 0) await addUserXp(userId, xpAdded);
-    else await persistDatabase();
-    return { xpAdded, user: getUserById(userId) };
+    const res = await callGas({
+        action: 'markLessonRead',
+        userId: Number(userId),
+        moduleId
+    });
+    applyBundle(res.bundle);
+    return { xpAdded: res.xpAdded || 0, user: cache.user };
 }
 
 export async function recordQuizAttempt(userId, moduleId, score, totalQuestions) {
-    const existing = queryOne(
-        'SELECT * FROM user_progress WHERE user_id = ? AND module_id = ?',
-        [userId, moduleId]
-    );
-    const passed = score / totalQuestions >= 0.6;
-    const prevBest = existing ? existing.quiz_best_score : 0;
-    const newBest = Math.max(prevBest, score);
-
-    let xpEarned = 10;
-    if (score > prevBest) xpEarned += (score - prevBest) * 20;
-    if (passed && (!existing || !existing.completed)) xpEarned += 30;
-
-    if (!existing) {
-        db.run(
-            `INSERT INTO user_progress (user_id, module_id, lesson_read, quiz_best_score, quiz_attempts, completed)
-             VALUES (?, ?, 1, ?, 1, ?)`,
-            [userId, moduleId, newBest, passed ? 1 : 0]
-        );
-    } else {
-        db.run(
-            `UPDATE user_progress
-             SET quiz_best_score = ?, quiz_attempts = quiz_attempts + 1,
-                 completed = CASE WHEN completed = 1 OR ? = 1 THEN 1 ELSE 0 END,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE user_id = ? AND module_id = ?`,
-            [newBest, passed ? 1 : 0, userId, moduleId]
-        );
-    }
-
-    db.run(
-        `INSERT INTO quiz_history (user_id, module_id, score, total_questions, xp_earned) VALUES (?, ?, ?, ?, ?)`,
-        [userId, moduleId, score, totalQuestions, xpEarned]
-    );
-
-    await addUserXp(userId, xpEarned);
-    return { xpEarned, passed, newBest, user: getUserById(userId) };
-}
-
-async function addUserXp(userId, amount) {
-    const user = queryOne('SELECT xp FROM users WHERE id = ?', [userId]);
-    if (!user) return;
-    const newXp = user.xp + amount;
-    const newLevel = calculateLevel(newXp);
-    db.run('UPDATE users SET xp = ?, level = ? WHERE id = ?', [newXp, newLevel, userId]);
-    await persistDatabase();
-}
-
-export function exportSqliteFile() {
-    if (!db) return null;
-    return new Blob([db.export()], { type: 'application/x-sqlite3' });
-}
-
-export async function importSqliteFile(arrayBuffer) {
-    const importedDb = new SQL.Database(new Uint8Array(arrayBuffer));
-    const check = importedDb.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='users'");
-    if (!check.length || !check[0].values.length) {
-        importedDb.close();
-        throw new Error('File SQLite tidak valid: tabel users tidak ditemukan.');
-    }
-    if (db) db.close();
-    db = importedDb;
-    createSchema();
-    await persistDatabase();
-}
-
-export function getDatabaseStats() {
+    const res = await callGas({
+        action: 'recordQuizAttempt',
+        userId: Number(userId),
+        moduleId,
+        score: Number(score),
+        totalQuestions: Number(totalQuestions)
+    });
+    applyBundle(res.bundle);
     return {
-        usersCount: queryOne('SELECT COUNT(*) AS cnt FROM users')?.cnt || 0,
-        progressCount: queryOne('SELECT COUNT(*) AS cnt FROM user_progress')?.cnt || 0,
-        historyCount: queryOne('SELECT COUNT(*) AS cnt FROM quiz_history')?.cnt || 0
+        xpEarned: res.xpEarned || 0,
+        passed: Boolean(res.passed),
+        newBest: res.newBest || 0,
+        user: cache.user
     };
 }
 
-export function getAllUsersAdmin() {
-    return queryAll(`
-        SELECT
-            u.id, u.email, u.full_name, u.birth_date, u.level, u.xp, u.created_at,
-            COALESCE(SUM(CASE WHEN p.completed = 1 THEN 1 ELSE 0 END), 0) AS completed_modules
-        FROM users u
-        LEFT JOIN user_progress p ON u.id = p.user_id
-        GROUP BY u.id
-        ORDER BY u.xp DESC, u.id ASC
-    `);
-}
-
 export async function changeUserPassword(userId, oldPassword, newPassword) {
-    const user = queryOne('SELECT * FROM users WHERE id = ?', [userId]);
-    if (!user) throw new Error('Akun peserta tidak ditemukan.');
-    const oldHash = await hashPassword(oldPassword);
-    if (user.password_hash !== oldHash) {
-        throw new Error('Password lama tidak sesuai.');
-    }
     if (!newPassword || newPassword.length < 4) {
         throw new Error('Password baru minimal 4 karakter.');
     }
+    const oldHash = await hashPassword(oldPassword);
     const newHash = await hashPassword(newPassword);
-    db.run('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, userId]);
-    await persistDatabase();
+    await callGas({
+        action: 'changePassword',
+        userId: Number(userId),
+        oldHash,
+        newHash
+    });
     return true;
 }
 
 export function getUserSettings(userId) {
-    const row = queryOne('SELECT * FROM user_settings WHERE user_id = ?', [userId]);
-    return row || {
+    if (cache.user && Number(cache.user.id) === Number(userId) && cache.settings) {
+        return cache.settings;
+    }
+    return {
         user_id: userId,
         reminder_enabled: 0,
         reminder_channel: 'telegram',
@@ -373,22 +243,55 @@ export function getUserSettings(userId) {
 }
 
 export async function saveUserSettings(userId, { enabled, channel, target, discordMode, hour }) {
-    const existing = queryOne('SELECT user_id FROM user_settings WHERE user_id = ?', [userId]);
-    if (existing) {
-        db.run(
-            `UPDATE user_settings
-             SET reminder_enabled = ?, reminder_channel = ?, reminder_target = ?,
-                 discord_mode = ?, reminder_hour = ?, updated_at = CURRENT_TIMESTAMP
-             WHERE user_id = ?`,
-            [enabled ? 1 : 0, channel, target.trim(), discordMode || 'webhook', Number(hour), userId]
-        );
-    } else {
-        db.run(
-            `INSERT INTO user_settings (user_id, reminder_enabled, reminder_channel, reminder_target, discord_mode, reminder_hour)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [userId, enabled ? 1 : 0, channel, target.trim(), discordMode || 'webhook', Number(hour)]
-        );
-    }
-    await persistDatabase();
-    return getUserSettings(userId);
+    const payload = {
+        action: 'saveSettings',
+        userId: Number(userId),
+        enabled: Boolean(enabled),
+        channel,
+        target: String(target || '').trim(),
+        discordMode: discordMode || 'webhook',
+        hour: Number(hour)
+    };
+    await callGas(payload);
+    cache.settings = {
+        user_id: Number(userId),
+        reminder_enabled: payload.enabled ? 1 : 0,
+        reminder_channel: payload.channel,
+        reminder_target: payload.target,
+        discord_mode: payload.discordMode,
+        reminder_hour: payload.hour
+    };
+    saveCacheToStorage();
+    return cache.settings;
+}
+
+export async function verifyAdminAndLoadUsers(password) {
+    const res = await callGas({
+        action: 'adminLogin',
+        password: String(password || '')
+    });
+    return res.users || [];
+}
+
+export function getAllUsersAdmin() {
+    return [];
+}
+
+export function getDatabaseStats() {
+    return cache.stats || { usersCount: 0, progressCount: 0, historyCount: 0 };
+}
+
+export function exportSqliteFile() {
+    const blobData = JSON.stringify({
+        user: cache.user,
+        progress: cache.progress,
+        history: cache.history,
+        settings: cache.settings,
+        exported_at: new Date().toISOString()
+    }, null, 2);
+    return new Blob([blobData], { type: 'application/json' });
+}
+
+export async function importSqliteFile() {
+    throw new Error('Data sekarang tersimpan otomatis di Google Sheet. Cukup login dengan akun Anda.');
 }

@@ -1,7 +1,7 @@
 import {
     initDatabase, getUserById, changeUserPassword,
     getUserSettings, saveUserSettings
-} from './db.js?v=1';
+} from './db.js?v=2';
 
 const SESSION_KEY = 'mathbachelor_current_user_id';
 // Setelah deploy Cloudflare Worker (`worker/`), isi URL worker Anda di sini, misal:

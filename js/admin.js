@@ -1,7 +1,6 @@
-import { initDatabase, getAllUsersAdmin, exportSqliteFile } from './db.js?v=1';
+import { verifyAdminAndLoadUsers } from './db.js?v=2';
 
-const ADMIN_PASS = 'wwwwwwww';
-const SESSION_ADMIN_KEY = 'mathbachelor_admin_unlocked';
+const SESSION_ADMIN_PASS_KEY = 'mathbachelor_admin_pass';
 
 const gateEl = document.getElementById('admin-gate');
 const panelEl = document.getElementById('admin-panel');
@@ -14,20 +13,19 @@ const tbody = document.getElementById('admin-tbody');
 const summaryEl = document.getElementById('admin-summary');
 
 let allUsers = [];
+let currentAdminPass = '';
 
-async function unlockAndLoad() {
+async function unlockAndLoad(password) {
+    gateError.style.display = 'none';
+    const users = await verifyAdminAndLoadUsers(password);
+    currentAdminPass = password;
+    sessionStorage.setItem(SESSION_ADMIN_PASS_KEY, password);
+
     gateEl.style.display = 'none';
     panelEl.style.display = 'block';
     actionsEl.style.display = 'flex';
-    sessionStorage.setItem(SESSION_ADMIN_KEY, '1');
-
-    try {
-        await initDatabase();
-        allUsers = getAllUsersAdmin();
-        renderTable();
-    } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" style="color:#e11d48;">Gagal memuat database: ${escapeHtml(err.message)}</td></tr>`;
-    }
+    allUsers = users;
+    renderTable();
 }
 
 function renderTable() {
@@ -76,38 +74,45 @@ function renderTable() {
     `).join('');
 }
 
-gateForm.onsubmit = (e) => {
+gateForm.onsubmit = async (e) => {
     e.preventDefault();
     gateError.style.display = 'none';
-    if (passInput.value === ADMIN_PASS) {
+    const pwd = passInput.value;
+    try {
+        await unlockAndLoad(pwd);
         passInput.value = '';
-        unlockAndLoad();
-    } else {
-        gateError.textContent = 'Password salah!';
+    } catch (err) {
+        gateError.textContent = err.message || 'Password salah!';
         gateError.style.display = 'block';
     }
 };
 
 searchInput.addEventListener('input', renderTable);
 
-document.getElementById('btn-refresh-admin').onclick = () => {
-    allUsers = getAllUsersAdmin();
-    renderTable();
+document.getElementById('btn-refresh-admin').onclick = async () => {
+    if (!currentAdminPass) return;
+    try {
+        allUsers = await verifyAdminAndLoadUsers(currentAdminPass);
+        renderTable();
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:#e11d48;">Gagal memuat ulang: ${escapeHtml(err.message)}</td></tr>`;
+    }
 };
 
 document.getElementById('btn-export-admin').onclick = () => {
-    const blob = exportSqliteFile();
-    if (!blob) return;
+    const blob = new Blob([JSON.stringify(allUsers, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'math-bachelor-admin-backup.sqlite';
+    a.download = 'math-bachelor-admin-backup.json';
     a.click();
     URL.revokeObjectURL(url);
 };
 
 document.getElementById('btn-lock-admin').onclick = () => {
-    sessionStorage.removeItem(SESSION_ADMIN_KEY);
+    sessionStorage.removeItem(SESSION_ADMIN_PASS_KEY);
+    currentAdminPass = '';
+    allUsers = [];
     panelEl.style.display = 'none';
     actionsEl.style.display = 'none';
     gateEl.style.display = 'block';
@@ -121,6 +126,9 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;');
 }
 
-if (sessionStorage.getItem(SESSION_ADMIN_KEY) === '1') {
-    unlockAndLoad();
+const savedPass = sessionStorage.getItem(SESSION_ADMIN_PASS_KEY);
+if (savedPass) {
+    unlockAndLoad(savedPass).catch(() => {
+        sessionStorage.removeItem(SESSION_ADMIN_PASS_KEY);
+    });
 }

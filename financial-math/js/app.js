@@ -60,7 +60,7 @@ async function boot() {
             if (state.user) {
                 state.progress = getUserProgress(state.user.id);
             } else {
-                localStorage.removeItem(SESSION_KEY);
+                localStorage.removeItem(SESSION_KEY); localStorage.removeItem('mathbachelor_gs_cache_v1');
             }
         }
     } catch (err) {
@@ -102,7 +102,7 @@ function renderTopbar() {
         document.getElementById('btn-logout').onclick = () => {
             state.user = null;
             state.progress = {};
-            localStorage.removeItem(SESSION_KEY);
+            localStorage.removeItem(SESSION_KEY); localStorage.removeItem('mathbachelor_gs_cache_v1');
             renderAll();
         };
     } else {
@@ -283,7 +283,7 @@ function renderDashboard() {
             alert('Database SQLite berhasil diimpor!');
             state.user = null;
             state.progress = {};
-            localStorage.removeItem(SESSION_KEY);
+            localStorage.removeItem(SESSION_KEY); localStorage.removeItem('mathbachelor_gs_cache_v1');
             renderAll();
         } catch (err) {
             alert('Gagal mengimpor SQLite: ' + err.message);
