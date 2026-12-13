@@ -127,11 +127,6 @@ function renderSettings(user, settings) {
                     </div>
                 </div>
 
-                <div class="form-group" style="margin-top:0.85rem;">
-                    <label for="worker-url">URL Cloudflare Worker Pengirim (opsional, untuk sinkronisasi otomatis)</label>
-                    <input type="url" id="worker-url" placeholder="https://math-bachelor-reminder.akun.workers.dev" value="${escapeHtml(workerUrl)}">
-                </div>
-
                 <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
                     <button type="submit" class="btn btn-primary">Simpan Pengaturan Reminder</button>
                     <button type="button" class="btn btn-secondary" id="btn-test-reminder">Kirim Notifikasi Uji Coba</button>
@@ -209,18 +204,9 @@ function renderSettings(user, settings) {
             msgEl.innerHTML = `<div class="alert-error">Isi Chat ID Telegram atau target Discord terlebih dahulu.</div>`;
             return;
         }
-        const customWorker = document.getElementById('worker-url').value.trim().replace(/\/+$/, '');
-        if (customWorker) localStorage.setItem(WORKER_URL_KEY, customWorker);
-        else localStorage.removeItem(WORKER_URL_KEY);
-
         await saveUserSettings(user.id, payload);
 
-        const activeWorker = customWorker || DEFAULT_WORKER_URL;
-        if (!activeWorker) {
-            msgEl.innerHTML = `<div class="alert-success">Pengaturan tersimpan di SQLite lokal. Untuk pengingat otomatis harian saat browser ditutup, isi URL Cloudflare Worker Anda.</div>`;
-            return;
-        }
-
+        const activeWorker = getWorkerUrl();
         try {
             const res = await fetch(`${activeWorker}/api/reminders`, {
                 method: 'POST',
@@ -228,10 +214,10 @@ function renderSettings(user, settings) {
                 body: JSON.stringify(payload)
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Gagal menyinkronkan ke server reminder.');
-            msgEl.innerHTML = `<div class="alert-success">Pengaturan tersimpan &amp; disinkronkan ke Cloudflare Worker!</div>`;
+            if (!res.ok) throw new Error(data.error || 'Gagal menyinkronkan ke server pengingat.');
+            msgEl.innerHTML = `<div class="alert-success">Pengaturan pengingat harian berhasil disimpan!</div>`;
         } catch (err) {
-            msgEl.innerHTML = `<div class="alert-error">Tersimpan lokal, tetapi gagal sinkron ke Worker: ${err.message}</div>`;
+            msgEl.innerHTML = `<div class="alert-error">Tersimpan di profil, tetapi gagal mengaktifkan pengingat otomatis: ${err.message}</div>`;
         }
     };
 
@@ -239,11 +225,7 @@ function renderSettings(user, settings) {
         const msgEl = document.getElementById('rem-msg');
         msgEl.innerHTML = '';
         const payload = collectReminderPayload();
-        const activeWorker = document.getElementById('worker-url').value.trim().replace(/\/+$/, '') || DEFAULT_WORKER_URL;
-        if (!activeWorker) {
-            msgEl.innerHTML = `<div class="alert-error">Masukkan URL Cloudflare Worker terlebih dahulu untuk mengirim pesan uji coba.</div>`;
-            return;
-        }
+        const activeWorker = getWorkerUrl();
         if (!payload.target) {
             msgEl.innerHTML = `<div class="alert-error">Isi Chat ID Telegram atau target Discord terlebih dahulu.</div>`;
             return;
