@@ -124,9 +124,10 @@ function renderSettings(user, settings) {
 
                 <div class="channel-box" id="box-discord" style="display:none;">
                     <div style="font-weight:700; margin-bottom:0.4rem;">Cara Hubungkan Discord:</div>
-                    <p style="margin:0 0 0.75rem 0; font-size:0.9rem; color:var(--text-muted);">
-                        Masukkan <strong>Username Discord</strong> Anda (pastikan Anda sudah bergabung di server Discord <strong>Bachelor of Math</strong> agar bot dapat mengirim DM). Anda juga boleh memasukkan User ID atau Webhook URL jika mau.
-                    </p>
+                    <ol style="margin:0 0 0.75rem 1.2rem; font-size:0.9rem; color:var(--text-muted);">
+                        <li>Bergabunglah ke server Discord <a href="https://discord.gg/eBjszX4tVT" target="_blank" rel="noopener">Bachelor of Math</a> agar bot dapat mengirim DM pengingat kepada Anda.</li>
+                        <li>Masukkan <strong>Username Discord</strong> Anda di bawah ini (boleh juga User ID atau Webhook URL).</li>
+                    </ol>
                     <div class="form-group" style="margin-bottom:0;">
                         <label for="dc-target">Username Discord (atau User ID / Webhook)</label>
                         <input type="text" id="dc-target" placeholder="Contoh: budi_santoso" value="${settings.reminder_channel === 'discord' ? escapeHtml(settings.reminder_target) : ''}">
