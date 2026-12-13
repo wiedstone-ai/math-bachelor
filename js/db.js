@@ -4,7 +4,7 @@
  * Progress & cache user disimpan di localStorage dan dihapus otomatis saat logout.
  */
 
-const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycby43YdplsDohBouLQQWFQxd8RlQyRCTNja3xC72VMcraIoFwUJT286JEoj-ii94BXw9/exec';
+const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwThnmT-jWATQmtwSfljgeIzU91BH7LHaE6cTfEA-jssx00LFNnI0M3ZfLS2zYlZpxy/exec';
 const GAS_URL_KEY = 'mathbachelor_gas_url';
 const SESSION_KEY = 'mathbachelor_current_user_id';
 const CACHE_KEY = 'mathbachelor_gs_cache_v1';
