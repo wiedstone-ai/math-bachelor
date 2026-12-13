@@ -319,16 +319,32 @@ function setupAuthModal() {
         if (e.target === authModal) authModal.classList.remove('open');
     };
 
+    formRegister.setAttribute('novalidate', 'true');
+    formLogin.setAttribute('novalidate', 'true');
+
     formRegister.onsubmit = async (e) => {
         e.preventDefault();
         authError.style.display = 'none';
+        const fullName = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const birthDate = document.getElementById('reg-dob').value;
+        const password = document.getElementById('reg-pass').value;
+        if (!fullName || !birthDate || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            authError.textContent = 'Mohon isi nama, tanggal lahir, dan format email yang valid (contoh: nama@gmail.com).';
+            authError.style.display = 'block';
+            return;
+        }
+        if (password.length < 4) {
+            authError.textContent = 'Password minimal 4 karakter.';
+            authError.style.display = 'block';
+            return;
+        }
+        const btn = formRegister.querySelector('button[type="submit"]');
+        const oldText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Mendaftarkan...';
         try {
-            const user = await registerUser({
-                email: document.getElementById('reg-email').value,
-                fullName: document.getElementById('reg-name').value,
-                birthDate: document.getElementById('reg-dob').value,
-                password: document.getElementById('reg-pass').value
-            });
+            const user = await registerUser({ email, fullName, birthDate, password });
             state.user = user;
             state.progress = getUserProgress(user.id);
             localStorage.setItem(SESSION_KEY, String(user.id));
@@ -338,17 +354,28 @@ function setupAuthModal() {
         } catch (err) {
             authError.textContent = err.message;
             authError.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = oldText;
         }
     };
 
     formLogin.onsubmit = async (e) => {
         e.preventDefault();
         authError.style.display = 'none';
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-pass').value;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) {
+            authError.textContent = 'Masukkan email yang valid dan password Anda.';
+            authError.style.display = 'block';
+            return;
+        }
+        const btn = formLogin.querySelector('button[type="submit"]');
+        const oldText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa...';
         try {
-            const user = await loginUser({
-                email: document.getElementById('login-email').value,
-                password: document.getElementById('login-pass').value
-            });
+            const user = await loginUser({ email, password });
             state.user = user;
             state.progress = getUserProgress(user.id);
             localStorage.setItem(SESSION_KEY, String(user.id));
@@ -358,6 +385,9 @@ function setupAuthModal() {
         } catch (err) {
             authError.textContent = err.message;
             authError.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = oldText;
         }
     };
 }
