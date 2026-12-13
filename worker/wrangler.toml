@@ -8,4 +8,4 @@ crons = ["0 * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "math_bachelor_reminders"
-database_id = "GANTI_DENGAN_DATABASE_ID_DARI_WRANGLER"
+database_id = "96d1f3e3-2326-44b8-850d-5dde697cabdf"

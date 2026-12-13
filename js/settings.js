@@ -6,7 +6,7 @@ import {
 const SESSION_KEY = 'mathbachelor_current_user_id';
 // Setelah deploy Cloudflare Worker (`worker/`), isi URL worker Anda di sini, misal:
 // const DEFAULT_WORKER_URL = 'https://math-bachelor-reminder.<subdomain>.workers.dev';
-const DEFAULT_WORKER_URL = '';
+const DEFAULT_WORKER_URL = 'https://math-bachelor-reminder.wiedstone.workers.dev';
 const WORKER_URL_KEY = 'mathbachelor_worker_url';
 
 const container = document.getElementById('settings-content');
