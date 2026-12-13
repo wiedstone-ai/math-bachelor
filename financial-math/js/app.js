@@ -230,19 +230,6 @@ function renderDashboard() {
                 }).join('')}
             </div>
         </div>
-
-        <div class="card">
-            <h2>Penyimpanan Persisten SQLite (Client-Side)</h2>
-            <p class="text-muted">Seluruh data peserta (email, nama lengkap, tanggal lahir, password terenkripsi SHA-256, level, XP) dan nilai kuis disimpan di database <strong>SQLite (WebAssembly)</strong> yang persisten di browser Anda (IndexedDB).</p>
-            <p class="text-muted">Statistik DB saat ini: <strong>${dbStats.usersCount}</strong> peserta, <strong>${dbStats.progressCount}</strong> catatan progres, <strong>${dbStats.historyCount}</strong> riwayat kuis.</p>
-            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.75rem;">
-                <button class="btn btn-sm btn-secondary" id="btn-export-db">Export Backup (.sqlite)</button>
-                <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
-                    Import (.sqlite)
-                    <input type="file" id="input-import-db" accept=".sqlite,.db" style="display:none;">
-                </label>
-            </div>
-        </div>
     `;
 
     const heroReg = document.getElementById('hero-register');
@@ -262,33 +249,6 @@ function renderDashboard() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
     });
-
-    document.getElementById('btn-export-db').onclick = () => {
-        const blob = exportSqliteFile();
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'quantlab-financial-math.sqlite';
-        a.click();
-        URL.revokeObjectURL(url);
-    };
-
-    document.getElementById('input-import-db').onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-            const buf = await file.arrayBuffer();
-            await importSqliteFile(buf);
-            alert('Database SQLite berhasil diimpor!');
-            state.user = null;
-            state.progress = {};
-            localStorage.removeItem(SESSION_KEY); localStorage.removeItem('mathbachelor_gs_cache_v1');
-            renderAll();
-        } catch (err) {
-            alert('Gagal mengimpor SQLite: ' + err.message);
-        }
-    };
 }
 
 // --- Stage View ---

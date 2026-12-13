@@ -299,48 +299,10 @@ function renderPortal() {
             <h2>Daftar Mata Kuliah Interaktif (${COURSES.length} Modul Utama • ${totalModulesAll} Tahap)</h2>
             <div class="course-grid">${courseCards}</div>
         </div>
-        <div class="card">
-            <h2>Backup Database Terpadu</h2>
-            <p class="text-muted">Ekspor atau impor seluruh data peserta &amp; progres belajar dalam satu file <code>.sqlite</code> (${dbStats.usersCount} peserta terdaftar).</p>
-            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.75rem;">
-                <button class="btn btn-sm btn-secondary" id="btn-export-db">Export Backup (.sqlite)</button>
-                <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
-                    Import (.sqlite)
-                    <input type="file" id="input-import-db" accept=".sqlite,.db" style="display:none;">
-                </label>
-            </div>
-        </div>
     `;
 
     const heroReg = document.getElementById('hero-register');
     if (heroReg) heroReg.onclick = () => openAuthModal('register');
-
-    document.getElementById('btn-export-db').onclick = () => {
-        const blob = exportSqliteFile();
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'math-bachelor-unified.sqlite';
-        a.click();
-        URL.revokeObjectURL(url);
-    };
-
-    document.getElementById('input-import-db').onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-            const buf = await file.arrayBuffer();
-            await importSqliteFile(buf);
-            alert('Database terpadu berhasil diimpor!');
-            state.user = null;
-            state.progress = {};
-            localStorage.removeItem(SESSION_KEY);
-            renderAll();
-        } catch (err) {
-            alert('Gagal mengimpor file: ' + err.message);
-        }
-    };
 }
 
 function setupAuthModal() {

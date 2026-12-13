@@ -149,29 +149,13 @@ function renderDashboard() {
                     `;
                 }).join('')}
             </div>
-        </div>
-        <div class="card">
-            <h2>Backup Data Belajar</h2>
-            <p class="text-muted">Ekspor atau impor database terpadu (${dbStats.usersCount} peserta terdaftar).</p>
-            <button class="btn btn-sm btn-secondary" id="btn-export-db">Export Backup (.sqlite)</button>
-            <label class="btn btn-sm btn-ghost" style="cursor:pointer; margin-left:0.5rem;">Import (.sqlite)<input type="file" id="input-import-db" accept=".sqlite,.db" style="display:none;"></label>
-        </div>
-    `;
+        </div>`;
 
     const heroReg = document.getElementById('hero-register');
     if (heroReg) heroReg.onclick = () => openAuthModal('register');
     const heroStart1 = document.getElementById('hero-start-1');
     if (heroStart1) heroStart1.onclick = () => { state.activeView = SYLLABUS[0].id; renderAll(); };
     mainContent.querySelectorAll('[data-goto]').forEach(c => c.onclick = () => { state.activeView = c.dataset.goto; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    document.getElementById('btn-export-db').onclick = () => {
-        const blob = exportSqliteFile(); if (!blob) return;
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'math-bachelor.sqlite'; a.click();
-    };
-    document.getElementById('input-import-db').onchange = async (e) => {
-        if (!e.target.files[0]) return;
-        await importSqliteFile(await e.target.files[0].arrayBuffer());
-        state.user = null; state.progress = {}; localStorage.removeItem(SESSION_KEY); localStorage.removeItem('mathbachelor_gs_cache_v1'); renderAll();
-    };
 }
 
 function renderStage(stage) {
