@@ -110,7 +110,7 @@ function renderDashboard() {
         }).join('') : '<li class="text-muted">Belum ada riwayat kuis.</li>';
         return `
             <div class="card">
-                <h2>Profil Peserta &amp; Perkembangan</h2>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.75rem;"><h2 style="margin:0;">Profil Peserta &amp; Perkembangan</h2><a href="../settings.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">⚙ Pengaturan Akun &amp; Reminder</a></div>
                 <div class="stats-grid">
                     <div class="stat-box"><div class="stat-label">Nama</div><div class="stat-value" style="font-size:1.05rem">${escapeHtml(state.user.full_name)}</div></div>
                     <div class="stat-box"><div class="stat-label">Level &amp; XP</div><div class="stat-value" style="color:var(--emerald)">Lv.${state.user.level} • ${state.user.xp} XP</div></div>

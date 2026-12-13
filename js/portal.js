@@ -234,7 +234,10 @@ function renderPortal() {
         const xpInfo = xpProgressInLevel(state.user.xp);
         headerCard = `
             <div class="card">
-                <h2>Ringkasan Akun Terpadu</h2>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                    <h2 style="margin:0;">Ringkasan Akun Terpadu</h2>
+                    <a href="settings.html" class="btn btn-sm btn-secondary" style="text-decoration:none;">⚙ Pengaturan Akun &amp; Reminder</a>
+                </div>
                 <div class="stats-grid">
                     <div class="stat-box">
                         <div class="stat-label">Nama Peserta</div>
